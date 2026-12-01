@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { changeCall, type CallAction, type CallGrant } from '../services/invitationCall.js';
+import { BroadcastPublisher } from './BroadcastMedia.js';
 import { DuelPeer, devicesOff, type Devices } from './DuelPeer.js';
 
 export interface CallView {
@@ -16,6 +17,7 @@ export class InvitationCall {
   private clientId = crypto.randomUUID();
   private consent: string | null = null;
   private peer?: DuelPeer;
+  private publisher?: BroadcastPublisher;
   private queue = Promise.resolve();
   private polling = false;
   private disposed = false;
@@ -48,11 +50,13 @@ export class InvitationCall {
   private pageHide = () => { if (this.consent) this.leave(); };
 
   private sync(action: CallAction, epoch = this.view.grant?.epoch ?? null) {
+    const audience = this.view.grant?.audience;
     if (action === 'state') this.polling = true;
     this.queue = this.queue.then(async () => {
       if (this.disposed && action !== 'leave') return;
       try {
-        const grant = await changeCall(this.matchId, this.clientId, action, epoch);
+        const grant = audience ? await changeCall(this.matchId, this.clientId, action, epoch, audience)
+          : await changeCall(this.matchId, this.clientId, action, epoch);
         if (this.disposed) return;
         if (action === 'state' && !grant && !this.view.grant) clearInterval(this.timer);
         const ended = this.consent && (!grant || this.consent !== grant.epoch);
@@ -89,7 +93,12 @@ export class InvitationCall {
 
   private connect(grant: CallGrant) {
     this.update({ phase: 'connecting', notice: '' });
+    if (grant.audience) {
+      this.publisher = new BroadcastPublisher({ matchId: this.matchId, clientId: this.clientId, epoch: grant.epoch },
+        () => this.leave('The public broadcast disconnected. Start a new call to try again.'));
+    }
     this.peer = new DuelPeer(this.matchId, this.clientId, grant, this.view.choices, {
+      broadcast: (tracks, ice) => this.publisher?.update(tracks, ice),
       connected: () => this.update({ phase: 'connected' }),
       remote: stream => this.update({ stream }),
       devices: remoteDevices => this.update({ remoteDevices }),
@@ -109,6 +118,8 @@ export class InvitationCall {
 
   private reset(notice: string) {
     this.consent = null;
+    this.publisher?.close();
+    this.publisher = undefined;
     this.peer?.close();
     this.peer = undefined;
     this.update({ stream: null, remoteDevices: devicesOff(), choices: devicesOff(), phase: 'idle', notice });

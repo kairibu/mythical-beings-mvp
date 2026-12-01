@@ -8,6 +8,7 @@ type PeerEvents = {
   connected: () => void;
   remote: (stream: MediaStream) => void;
   devices: (devices: Devices) => void;
+  broadcast?: (tracks: MediaStreamTrack[], ice: RTCIceServer[]) => void;
   denied: (kind: Kind) => void;
   ended: (message: string) => void;
 };
@@ -15,6 +16,7 @@ type PeerEvents = {
 // Negotiated send/receive slots let either player enable a device later without a second offer.
 export class DuelPeer {
   private pc?: RTCPeerConnection;
+  private ice: RTCIceServer[] = [];
   private wire?: ReturnType<typeof callSignaling>;
   private closed = false;
   private connected = false;
@@ -33,8 +35,9 @@ export class DuelPeer {
 
   async start() {
     try {
-      const iceServers = await turnServers(this.matchId, this.clientId, this.grant.epoch);
+      const iceServers = await turnServers(this.matchId, this.clientId, this.grant.epoch, this.grant.audience);
       if (this.closed) return;
+      this.ice = iceServers;
       const pc = this.pc = new RTCPeerConnection({ iceServers, iceTransportPolicy: 'relay', bundlePolicy: 'max-bundle' });
       const remote = new MediaStream();
       pc.ontrack = ({ track }) => { remote.addTrack(track); this.events.remote(remote); };
@@ -67,7 +70,7 @@ export class DuelPeer {
 
   private async renewRelay(pc: RTCPeerConnection) {
     try {
-      const iceServers = await turnServers(this.matchId, this.clientId, this.grant.epoch);
+      const iceServers = await turnServers(this.matchId, this.clientId, this.grant.epoch, this.grant.audience);
       if (!this.closed) pc.setConfiguration({ ...pc.getConfiguration(), iceServers });
     } catch {
       if (!this.closed) this.events.ended('Could not renew the private relay. You can start a new call.');
@@ -82,6 +85,7 @@ export class DuelPeer {
   }
 
   private sendDevices() {
+    this.events.broadcast?.(Object.values(this.tracks), this.ice);
     this.wire?.send({ kind: 'devices', audio: !!this.tracks.audio, video: !!this.tracks.video });
   }
 

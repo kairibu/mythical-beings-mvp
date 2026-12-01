@@ -80,3 +80,17 @@ it('renders only the game for ineligible matches', async () => {
   expect(screen.queryByLabelText('Private duel call')).toBeNull();
   expect(screen.getByRole('button', { name: 'Draw a card' })).toBeEnabled();
 });
+
+it('requires explicit consent to signed-in spectators in a public room', async () => {
+  mock.change.mockImplementation(async (_id, _client, action) => {
+    if (action === 'accept') mine = true;
+    return { ...exposed(), audience: 'signed-in-spectators' };
+  });
+  render(<Pilot />);
+  fireEvent.click(await screen.findByRole('button', { name: 'Voice & video' }));
+  expect(screen.getByText(/Signed-in Play Hub spectators can see/)).toBeVisible();
+  expect(screen.getByLabelText('Camera')).not.toBeChecked();
+  fireEvent.click(screen.getByRole('button', { name: 'Invite to broadcast' }));
+  await waitFor(() => expect(mock.change).toHaveBeenCalledWith('match', expect.any(String), 'accept', 'original', 'signed-in-spectators'));
+  expect(mock.start).not.toHaveBeenCalled();
+});

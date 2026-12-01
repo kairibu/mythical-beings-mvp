@@ -170,3 +170,9 @@ Once both seats are filled, open **Voice & video** during team selection or in t
 The pilot uses the Play Hub Supabase project. Apply the SDK migration `wisdom_duel_invitation_calls`, deploy its `wisdom-duel-turn` Edge Function, and configure `CLOUDFLARE_TURN_KEY_ID` and `CLOUDFLARE_TURN_API_TOKEN` in that project's Edge Function secrets. These values come from a Cloudflare Realtime TURN key. The availability check hides the controls until both secrets are present. [Cloudflare TURN keys](https://developers.cloudflare.com/realtime/turn/generate-credentials/)
 
 The server admits the two signed-in players in an invitation duel and removes eligibility if the room is ever listed publicly. At rollout, still-open invitations and newly created invitations qualify. Each acceptance belongs to one browser tab and one call. Signaling uses private Supabase Realtime broadcasts, media uses relay-only WebRTC, and the game records neither audio nor video.
+
+### Live calls in public duel rooms
+
+In a listed casual duel, both seated players must accept the public broadcast notice. Each chooses their own microphone and camera. Spectators signed in to Play Hub can select **Watch live call** on the live board. Leaving the call or ending the duel closes the broadcast. The board remains available to visitors.
+
+The private player connection uses TURN. For public rooms each player also sends their enabled tracks once to Cloudflare Realtime SFU. The Play Hub Edge Function `wisdom-duel-broadcast` grants viewers receive-only sessions and closes expired media connections. Configure `CLOUDFLARE_SFU_APP_ID` and `CLOUDFLARE_SFU_APP_SECRET` on the same project as the TURN credentials. The earlier invitation-only client accepts private calls only.

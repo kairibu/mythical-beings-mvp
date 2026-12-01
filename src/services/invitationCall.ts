@@ -3,32 +3,50 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { playHubSupabase } from './mythicalClient.js';
 
 export type CallAction = 'state' | 'accept' | 'leave' | 'decline';
-export type CallGrant = { epoch: string; seat: 1 | 2; mine: boolean; otherTab: boolean; peer: boolean };
-type CallDatabase = Database & { public: { Functions: { wisdom_duel_invitation_call: {
-  Args: { p_match: string; p_client: string; p_action: CallAction; p_epoch: string | null };
-  Returns: CallGrant | null;
-} } } };
+export type CallGrant = { epoch: string; seat: 1 | 2; mine: boolean; otherTab: boolean; peer: boolean; audience?: 'signed-in-spectators' };
+type PlayerCallRpc = { Args: { p_match: string; p_client: string; p_action: string; p_epoch: string | null }; Returns: CallGrant | null };
+export type BroadcastSource = { seat: 1 | 2; id: string; audio: boolean; video: boolean };
+export type BroadcastState = { epoch: string; sources: BroadcastSource[] };
+type CallDatabase = Database & { public: { Functions: {
+  wisdom_duel_invitation_call: PlayerCallRpc; wisdom_duel_public_call: PlayerCallRpc;
+  wisdom_duel_watch_call: { Args: { p_match: string }; Returns: BroadcastState | null };
+} } };
 const client = playHubSupabase as SupabaseClient<CallDatabase>;
 
-export async function changeCall(matchId: string, clientId: string, action: CallAction, epoch: string | null) {
+export async function changeCall(matchId: string, clientId: string, action: CallAction, epoch: string | null, audience?: CallGrant['audience']) {
   if (action === 'state' && !epoch) {
     const { data, error } = await client.functions.invoke('wisdom-duel-turn', {
-      body: { action: 'availability', matchId, clientId }, timeout: 8000,
+      body: { action: 'availability', matchId, clientId, audience: 'signed-in-spectators' }, timeout: 8000,
     });
     if (error) throw error;
     return (data?.grant ?? null) as CallGrant | null;
   }
-  const { data, error } = await client.rpc('wisdom_duel_invitation_call', {
-    p_match: matchId, p_client: clientId, p_action: action, p_epoch: epoch,
+  const { data, error } = await client.rpc(audience ? 'wisdom_duel_public_call' : 'wisdom_duel_invitation_call', {
+    p_match: matchId, p_client: clientId, p_action: audience && action === 'accept' ? 'accept_public_broadcast' : action, p_epoch: epoch,
   }).abortSignal(AbortSignal.timeout(8000));
   if (error) throw error;
   return data;
 }
 
-export async function turnServers(matchId: string, clientId: string, epoch: string): Promise<RTCIceServer[]> {
-  const { data, error } = await client.functions.invoke('wisdom-duel-turn', { body: { matchId, clientId, epoch }, timeout: 12000 });
+export async function turnServers(matchId: string, clientId: string, epoch: string, audience?: CallGrant['audience']): Promise<RTCIceServer[]> {
+  const { data, error } = await client.functions.invoke('wisdom-duel-turn', { body: { matchId, clientId, epoch, audience }, timeout: 12000 });
   if (error || !data?.iceServers?.length) throw new Error('Relay unavailable');
   return data.iceServers;
+}
+
+export async function watchCall(matchId: string): Promise<BroadcastState | null> {
+  const { data, error } = await client.rpc('wisdom_duel_watch_call', { p_match: matchId }).abortSignal(AbortSignal.timeout(6000));
+  if (error) throw error;
+  return data;
+}
+
+export type BroadcastAddress = { matchId: string; clientId: string; epoch: string };
+export async function mediaRequest<T>(address: BroadcastAddress, action: string, params: Record<string, unknown> = {}): Promise<T> {
+  const { data, error } = await client.functions.invoke('wisdom-duel-broadcast', {
+    body: { ...address, action, ...params }, timeout: 22000,
+  });
+  if (error || !data) throw new Error('Live broadcast unavailable');
+  return data as T;
 }
 
 export type CallSignal = { kind: 'ready' | 'bye' } | { kind: 'offer' | 'answer'; sdp: string }
