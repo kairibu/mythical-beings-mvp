@@ -26,9 +26,10 @@ export default function DuelCallControls({ model, view }: { model: InvitationCal
     return () => { element.srcObject = null; };
   }, [stream, showVideo, view.remoteDevices.video]);
   if (!grant) return null;
-  const title = phase === 'connected' ? 'In call' : phase === 'connecting' ? 'Connecting…' : phase === 'waiting' ? 'Calling…'
-    : grant.peer && !grant.otherTab ? 'Call invitation' : 'Voice & video';
-  return <section className="wd-call ph-no-capture" aria-label="Private duel call">
+  const publicCall = grant.audience === 'signed-in-spectators';
+  const title = phase === 'connected' ? (publicCall ? 'Live for spectators' : 'In call') : phase === 'connecting' ? 'Connecting…' : phase === 'waiting' ? 'Calling…'
+    : grant.peer && !grant.otherTab ? (publicCall ? 'Broadcast invitation' : 'Call invitation') : 'Voice & video';
+  return <section className="wd-call ph-no-capture" aria-label={publicCall ? 'Public duel broadcast' : 'Private duel call'}>
     <audio autoPlay ref={audio} />
     {showVideo && view.remoteDevices.video && <video aria-label="Opponent camera" muted autoPlay playsInline ref={video} />}
     <button type="button" className="wd-call-toggle" data-incoming={phase === 'idle' && grant.peer && !grant.otherTab} aria-expanded={open} onClick={() => setOpen(value => !value)}>
@@ -36,7 +37,8 @@ export default function DuelCallControls({ model, view }: { model: InvitationCal
     </button>
     {needsPlay && <button type="button" onClick={() => void audio.current?.play().then(() => setNeedsPlay(false)).catch(() => {})}>Play sound</button>}
     {open && <div className="wd-call-panel" onKeyDown={event => { if (event.key === 'Escape') setOpen(false); }}>
-      <strong>Private call</strong>
+      <strong>{publicCall ? 'Public room broadcast' : 'Private call'}</strong>
+      {publicCall && <p>Signed-in Play Hub spectators can see any camera and hear any microphone you turn on. Either player can end the broadcast.</p>}
       <p role="status">{grant.otherTab ? 'Your call is open in another tab.' : phase === 'waiting' ? 'Waiting for your opponent to accept.'
         : phase === 'connecting' ? 'Connecting the private call…' : phase === 'connected'
           ? (view.remoteDevices.audio ? 'Opponent microphone on.' : 'Opponent microphone off.')
@@ -46,9 +48,9 @@ export default function DuelCallControls({ model, view }: { model: InvitationCal
       {view.remoteDevices.video && <label><input type="checkbox" checked={showVideo} onChange={event => setShowVideo(event.target.checked)} /> Show opponent video</label>}
       {view.notice && <p role="status">{view.notice}</p>}
       <div className="wd-call-actions">
-        {phase === 'idle' && !grant.otherTab && <button type="button" onClick={model.accept}>{grant.peer ? 'Accept call' : 'Invite to call'}</button>}
+        {phase === 'idle' && !grant.otherTab && <button type="button" onClick={model.accept}>{publicCall ? (grant.peer ? 'Accept broadcast' : 'Invite to broadcast') : (grant.peer ? 'Accept call' : 'Invite to call')}</button>}
         {phase === 'idle' && grant.peer && !grant.otherTab && <button type="button" onClick={model.decline}>Decline</button>}
-        {phase !== 'idle' && <button type="button" onClick={() => model.leave()}>{phase === 'waiting' ? 'Cancel invitation' : 'Leave call'}</button>}
+        {phase !== 'idle' && <button type="button" onClick={() => model.leave()}>{phase === 'waiting' ? 'Cancel invitation' : publicCall ? 'End broadcast' : 'Leave call'}</button>}
         <button type="button" onClick={() => setOpen(false)}>Close controls</button>
       </div>
     </div>}

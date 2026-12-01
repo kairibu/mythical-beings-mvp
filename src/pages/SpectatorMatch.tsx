@@ -1,5 +1,7 @@
-import { useCallback, useMemo, useRef } from 'react';
+import { useCallback, useContext, useMemo, useRef } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { AuthContext } from '../context/AuthContext.js';
+import SpectatorCall from '../components/competition/SpectatorCall.js';
 import ChallengeArena from '../components/competition/ChallengeArena.js';
 import type { ArenaProjection } from '../utils/trainingMotion.js';
 import { PageShell } from '../components/ui/index.js';
@@ -82,7 +84,10 @@ function spectatorBoard(frame: WatchedDuel): ArenaProjection {
 
 function Board({ frame }: { frame: WatchedDuel }) {
   const projection = useMemo(() => spectatorBoard(frame), [frame]);
+  const session = useContext(AuthContext)?.session;
   return <ChallengeArena projection={projection} lobbyPath="/watch" casualDuel={frame.kind === 'casual'}
+    callControls={session?.user.id && !session.user.is_anonymous && frame.kind === 'casual' && frame.status === 'playing'
+      ? <SpectatorCall key={frame.matchId + session.user.id} matchId={frame.matchId} /> : null}
     observer={{ turnLabel: turnLabel(frame), latest: frame.events[0] ? playLabel(frame.events[0]) : 'Watching live',
       history: <ol className="wd-history">{frame.events.map(event => <li key={event.sequence}>{playLabel(event)}</li>)}</ol> }} />;
 }
