@@ -39,7 +39,7 @@ export interface WatchedDuel {
   market: PublicCard[];
   discard: PublicCard[];
   deckCount: number;
-  clock: { turnMs?: number | null; remainingMs: [number, number]; runningSeat: Seat | null; updatedAt: string };
+  clock: { startsAt?: string | null; waitingForBoards?: boolean; reconnectSeat?: Seat | null; turnMs?: number | null; remainingMs: [number, number]; runningSeat: Seat | null; updatedAt: string };
   outcome: { winner: Seat | null; reason: string } | null;
   events: Array<{ sequence: number; seat: Seat | null; kind: PublicMatchEvent['type'] | 'initialize'; creatureId: string | null; cues?: PresentationCue[] }>;
   serverNow: string;

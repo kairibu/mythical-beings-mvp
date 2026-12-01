@@ -26,9 +26,15 @@ export function useCompetitiveMatch(matchId: string, playerId: string) {
     if (old && Date.parse(next.serverNow) < Date.parse(old.serverNow)) return;
     if (old?.projection && next.projection && next.projection.stateVersion < old.projection.stateVersion)
       return;
+    if (pending.current && next.projection && next.projection.stateVersion > pending.current.expectedVersion && !busy.current) {
+      pending.current = null;
+      try { sessionStorage.removeItem(storageKey); } catch { /* Optional storage. */ }
+      setRetryable(false);
+      setError('');
+    }
     current.current = next;
     setData(next);
-  }, []);
+  }, [storageKey]);
   const refresh = useCallback(async () => {
     const generation = epoch.current;
     try {
@@ -92,11 +98,36 @@ export function useCompetitiveMatch(matchId: string, playerId: string) {
   }, [matchId, playerId, storageKey, refresh]);
   // Ask the authority to resolve the deadline, even if the other player has left.
   const projection = data?.projection;
+  const waiting = Boolean(projection?.clock.waitingForBoards && !projection.clock.suspendedAt && data?.match.status === 'playing');
+  const ready = Boolean(data?.match.boardReady);
+  useEffect(() => {
+    if (!waiting) return;
+    let live = true;
+    let pendingRead = false;
+    let acknowledged = ready;
+    const update = async () => {
+      if (pendingRead || document.hidden) return;
+      pendingRead = true;
+      try {
+        if (!acknowledged) {
+          await competitive.invoke('selection', {action: 'board_ready', matchId});
+          acknowledged = true;
+        }
+        if (live) await refresh();
+      } catch (cause) {
+        if (live) setError(competitiveError(cause));
+      } finally { pendingRead = false; }
+    };
+    void update();
+    const poll = window.setInterval(update, 500);
+    document.addEventListener('visibilitychange', update);
+    return () => { live = false; clearInterval(poll); document.removeEventListener('visibilitychange', update); };
+  }, [waiting, ready, matchId, refresh]);
   useEffect(() => {
     const clock = projection?.clock;
     const seat = clock?.runningPlayerId;
-    if (!projection || !clock?.turnMs || !seat || clock.suspendedAt || projection.outcome) return;
-    const remaining = Date.parse(clock.updatedAt) + clock.remainingMs[seat] - Date.parse(projection.serverNow);
+    if (!projection || !clock?.turnMs || !seat || clock.waitingForBoards || clock.suspendedAt || projection.outcome) return;
+    const remaining = Math.max(Date.parse(clock.updatedAt), Date.parse(clock.startsAt ?? clock.updatedAt)) + clock.remainingMs[seat] - Date.parse(projection.serverNow);
     const generation = epoch.current;
     const timer = window.setTimeout(() => {
       void competitive.invoke<WisdomMatchResponse>('command', { action: 'projection', matchId })
@@ -191,6 +222,6 @@ export function useMatchClock(projection: Pick<CompetitiveProjection, 'clock' | 
     Math.max(
       0,
       (projection?.clock.remainingMs[id] ?? 0) -
-        (projection?.clock.runningPlayerId === id && !projection.clock.suspendedAt ? elapsed + Math.max(0, Date.parse(projection.serverNow) - Date.parse(projection.clock.updatedAt)) : 0),
+        (projection?.clock.runningPlayerId === id && !projection.clock.suspendedAt && !projection.clock.waitingForBoards ? Math.max(0, elapsed + Date.parse(projection.serverNow) - Math.max(Date.parse(projection.clock.updatedAt), Date.parse(projection.clock.startsAt ?? projection.clock.updatedAt))) : 0),
     );
 }

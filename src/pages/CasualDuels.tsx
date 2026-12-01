@@ -4,7 +4,7 @@ import OpenDuels from '../components/competition/OpenDuels.js';
 import { ArenaButton, Input, PageShell, Panel } from '../components/ui/index.js';
 import { duelAccountPath, invitationCode } from '../game/duelInvitation.js';
 import { useAuth } from '../hooks/useAuth.js';
-import { competitive, competitiveError, publishDuel } from '../services/competitiveService.js';
+import { competitive, competitiveError, openDuels, publishDuel } from '../services/competitiveService.js';
 
 export default function CasualDuels({ publicLobby = false }: { publicLobby?: boolean }) {
   const { user, loading } = useAuth();
@@ -13,6 +13,9 @@ export default function CasualDuels({ publicLobby = false }: { publicLobby?: boo
   const [params] = useSearchParams();
   const invitation = params.get('join') ?? '';
   const [room, setRoom] = useState(invitation);
+  const [turnSeconds, setTurnSeconds] = useState<30 | 45>(45);
+  const [invitedTime, setInvitedTime] = useState<number>();
+  const roomCode = invitationCode(room);
   const [activeRoom, setActiveRoom] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -29,6 +32,15 @@ export default function CasualDuels({ publicLobby = false }: { publicLobby?: boo
     return () => { live = false; };
   }, [player]);
 
+  useEffect(() => {
+    let live = true;
+    setInvitedTime(undefined);
+    if (roomCode && !publicLobby) void openDuels(roomCode, 0, true).then(rows => {
+      if (live) setInvitedTime(rows[0]?.turn_seconds);
+    }).catch(() => {});
+    return () => { live = false; };
+  }, [roomCode, publicLobby]);
+
   async function enter(input?: string) {
     if (loading || sending.current) return;
     const code = input === undefined ? null : invitationCode(input);
@@ -44,7 +56,7 @@ export default function CasualDuels({ publicLobby = false }: { publicLobby?: boo
     sending.current = true;
     setBusy(true);
     try {
-      const match = code ? await competitive.joinCasual(code) : await competitive.createCasual();
+      const match = code ? await competitive.joinCasual(code) : await competitive.createCasual(turnSeconds);
       if (publicLobby && !code) {
         try {
           await publishDuel(match.matchId);
@@ -74,6 +86,7 @@ export default function CasualDuels({ publicLobby = false }: { publicLobby?: boo
         <label className="block">Invitation link or room code
           <Input className="mt-2" autoCapitalize="none" autoComplete="off" spellCheck={false} required value={room} onChange={event => setRoom(event.target.value)} />
         </label>
+        {invitedTime && <p>{invitedTime} seconds per turn</p>}
         <ArenaButton type="submit" loading={busy} disabled={loading || !room.trim() || Boolean(activeRoom)}>
           {player ? 'Join duel' : 'Sign in to join duel'}
         </ArenaButton>
@@ -97,6 +110,9 @@ export default function CasualDuels({ publicLobby = false }: { publicLobby?: boo
       revision={revision} onJoin={code => void enter(code)} /> : invitation && joinForm}
     <Panel className="space-y-4 p-6">
       <h2 className="text-xl font-bold">{publicLobby ? 'Create a public duel' : 'Create a private duel'}</h2>
+      <label className="block">Time per turn <select className="ml-2 rounded bg-slate-900 p-2" value={turnSeconds} onChange={e => setTurnSeconds(e.target.value === '30' ? 30 : 45)}>
+        <option value="45">45 seconds</option><option value="30">30 seconds</option>
+      </select></label>
       <p>{publicLobby ? 'Your room stays open for up to 15 minutes. The first player to join becomes your opponent.' : 'Your friend has 15 minutes to join. Once you are both in the room, you can choose your Creatures.'}</p>
       <p className="text-sm text-slate-300">Once both teams are ready, spectators can watch the board. Each player’s hand stays hidden.</p>
       <ArenaButton loading={busy} disabled={loading || Boolean(activeRoom)} onClick={() => void enter()}>

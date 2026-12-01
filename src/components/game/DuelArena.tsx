@@ -43,10 +43,13 @@ export function PowerMedallion({ power, side, owner, label, handSize, actions }:
   return <div className={'wd-power-medallion wd-power-' + side} data-motion-anchor={handSize === undefined ? undefined : 'hand:' + owner}
     title={handSize === undefined ? label : label + ' · ' + handSize + ' in hand'}>
     <strong className="wd-power-value" data-motion-anchor={'power:' + owner} aria-label={label + ' Power: ' + value}>{value}</strong>
+    {handSize !== undefined && <span className="wd-rival-hand" aria-label={label + ' hand, ' + handSize + ' cards'}>{handSize} {handSize === 1 ? 'card' : 'cards'} in hand</span>}
     {actions && <ActionLights owner={owner} {...actions} />}
   </div>;
 }
 
-export function TurnCallout({ turn, playerId, label, complete }: { turn: number; playerId: string; label: string; complete?: boolean }) {
-  return <div className="wd-turn"><span>Turn {turn}</span><strong key={`${turn}/${playerId}`} className={complete ? undefined : 'wd-turn-callout'}>{label}</strong></div>;
+export function TurnCallout({ turn, playerId, label, complete, detail }: { turn: number; playerId: string; label: string; complete?: boolean; detail?: string }) {
+  const callout = <div className="wd-turn"><span>Turn {turn}</span><strong key={`${turn}/${playerId}`} className={complete ? undefined : 'wd-turn-callout'}>{label}</strong></div>;
+  if (detail === undefined) return callout;
+  return <div className="wd-center-decision">{callout}<p className="wd-center-effect" role="status" aria-label="Latest effects">{detail}</p></div>;
 }

@@ -26,6 +26,7 @@ type Dashboard = {
   controls: {
     league_entries: boolean;
     wager_entries: boolean;
+    hardcore_entries: boolean;
     casual_entries: boolean;
     commands_enabled: boolean;
     recovery_enabled: boolean;
@@ -163,7 +164,8 @@ export default function LeagueAdmin() {
               {(
                 [
                   ['leagueEntries', 'league_entries', 'Entradas na liga'],
-                  ['wagerEntries', 'wager_entries', 'Novos duelos com aposta'],
+                  ['wagerEntries', 'wager_entries', 'Novos duelos com aposta GEM'],
+                  ['hardcoreEntries', 'hardcore_entries', 'Novos duelos Hardcore'],
                   ['casualEntries', 'casual_entries', 'Encontros casuais'],
                   ['commandsEnabled', 'commands_enabled', 'Jogadas em curso'],
                 ] as const

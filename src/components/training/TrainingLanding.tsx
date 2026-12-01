@@ -21,10 +21,13 @@ export default function TrainingLanding({ children }: { children: ReactNode }) {
           <button className="wd-button wd-button-primary" onClick={() => navigate('/bot-selection?mode=guided')}><BookOpen size={18} />Learn to Play<ArrowRight size={18} /></button>
           <button className="wd-button" onClick={() => navigate('/bot-selection?mode=free')}>Practice</button>
           {CASUAL_DUELS_ENABLED ? <>
-            <Link className="wd-button" to="/duels/public"><Swords size={18} aria-hidden />Public duels</Link>
+            <Link className="wd-button" to="/duels/public"><Swords size={18} aria-hidden />Free play</Link>
             <Link className="wd-button" to="/duels">Challenge a friend</Link>
           </> : null}
           {WEEKLY_CHALLENGE_ENABLED ? <Link className="wd-button" to="/challenge">View Weekly Challenge<ArrowRight size={18} aria-hidden /></Link> : null}
+          <Link className="wd-button" to="/league">Ranked</Link>
+          <Link className="wd-button" to="/standings">Elo leaderboard</Link>
+          <Link className="wd-button" to="/hardcore">Hardcore</Link>
           <Link className="wd-button" to="/watch">Watch live</Link>
         </div>
         <p className="wd-caption">{CASUAL_DUELS_ENABLED ? 'Play solo as a guest or use your Play Hub account to duel another player.' : 'Solo play against the bot. No account or wallet needed.'}</p>

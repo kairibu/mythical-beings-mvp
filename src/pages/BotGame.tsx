@@ -179,13 +179,13 @@ function PracticeMatch({ team, mode, gameId, rulesOpen, openRules, resumeDuel, o
     <div className="wd-game-layout">
       <TrainingBoard direct={directCards} session={session} onAction={onAction} onInspect={setInspection} glow={glowTarget} hud={{
         opponent: <PowerMedallion owner={BOT_ID} label="Bot" power={bot.power} side="opponent" handSize={bot.hand.length} actions={!playerTurn ? { remaining: actionsLeft, total: game.actionsPerTurn } : undefined} />,
-        turn: <TurnCallout turn={game.turn} playerId={game.players[game.currentPlayerIndex].id} complete={gameOver} label={gameOver ? 'Duel complete' : playerTurn ? 'Your turn' : 'Bot’s turn'} />,
+        turn: <TurnCallout turn={game.turn} playerId={game.players[game.currentPlayerIndex].id} complete={gameOver} detail={(pending?.playerId === HUMAN_ID ? pending.prompt : summary) || ''} label={gameOver ? 'Duel complete' : playerTurn ? 'Your turn' : 'Bot’s turn'} />,
         player: <PowerMedallion owner={HUMAN_ID} label="Your" power={player.power} side="player" actions={playerTurn ? { remaining: actionsLeft, total: game.actionsPerTurn } : undefined} />,
       }} />
       <TrainingTrays direct={directCards} session={session} tab={tab} setTab={setTab} onAction={onAction} onSelect={instanceId => dispatch({ type: 'select', instanceId })} onInspect={setInspection} glow={glowTarget} />
     </div>
     <footer className="wd-actionbar">
-      <div className="wd-action-context">{summary && <p className="wd-effect-summary" aria-label="Latest effects">{summary}</p>}<p className={session.rejected ? 'wd-error' : summary && !selected && !pending && !session.feedback ? 'wd-idle-hint' : ''} role={session.rejected ? 'alert' : 'status'}>{session.feedback || message}</p></div>
+      <div className="wd-action-context"><p className={session.rejected ? 'wd-error' : summary && !selected && !pending && !session.feedback ? 'wd-idle-hint' : ''} role={session.rejected ? 'alert' : 'status'}>{session.feedback || message}</p></div>
       <div className="wd-action-buttons">
         {selected && <button className="wd-icon-button" aria-label="Cancel card selection" onClick={() => dispatch({ type: 'select', instanceId: null })}><X size={18} /></button>}
         <button className="wd-discard-button" data-motion-anchor="discard" aria-label={`Discard pile, ${game.discardPile.length} ${game.discardPile.length === 1 ? 'card' : 'cards'}`} onClick={() => setDialog('discard')}><Layers size={17} /><span>{game.discardPile.length}</span><span className="wd-discard-label">Discards</span></button>

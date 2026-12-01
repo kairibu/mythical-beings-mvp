@@ -15,19 +15,20 @@ export const competitive = createWisdomDuelClient(mythical.supabase, { region: F
 export interface OpenDuel {
   match_id: string;
   expires_at: string;
+  turn_seconds?: number;
 }
 
 // The deployed lobby adds two RPCs to the schema in the vendored SDK.
 type LobbyDatabase = Database & { public: { Functions: {
-  wisdom_duel_open_rooms: { Args: { p_match_id?: string }; Returns: OpenDuel[] };
+  wisdom_duel_room_times: { Args: { p_match_id?: string; p_private?: boolean }; Returns: OpenDuel[] };
   wisdom_duel_publish_room: { Args: { p_match_id: string }; Returns: undefined };
 } } };
 const lobbyClient = mythical.supabase as SupabaseClient<LobbyDatabase>;
 
 export const OPEN_DUELS_PER_PAGE = 12;
 
-export async function openDuels(matchId?: string, offset = 0): Promise<OpenDuel[]> {
-  const { data, error } = await lobbyClient.rpc('wisdom_duel_open_rooms', matchId ? { p_match_id: matchId } : {})
+export async function openDuels(matchId?: string, offset = 0, privateInvitation = false): Promise<OpenDuel[]> {
+  const { data, error } = await lobbyClient.rpc('wisdom_duel_room_times', matchId ? { p_match_id: matchId, p_private: privateInvitation } : {})
     .order('expires_at').order('match_id').range(offset, offset + OPEN_DUELS_PER_PAGE);
   if (error) throw error;
   return data ?? [];
@@ -62,12 +63,14 @@ export function challengeStandings(challengeId?: string, offset = 0) {
   return competitive.invoke<WisdomChallengeResponse>('league', { action: 'challenge_list', challengeId, offset });
 }
 
-export function competitiveWalletConfig(requireEscrow = true): WisdomWalletConfig {
-  const escrow = String(import.meta.env.VITE_WISDOM_DUEL_ESCROW_V2_ADDRESS ?? '').trim()
+export const HARDCORE_CONFIGURED = /^0x(?!0{40}$)[a-f0-9]{40}$/i.test(import.meta.env.VITE_WISDOM_DUEL_HARDCORE_ESCROW_ADDRESS ?? '');
+export function competitiveWalletConfig(requireEscrow = true, cardOnly = false): WisdomWalletConfig {
+  const escrow = String((cardOnly ? import.meta.env.VITE_WISDOM_DUEL_HARDCORE_ESCROW_ADDRESS : import.meta.env.VITE_WISDOM_DUEL_ESCROW_V2_ADDRESS) ?? '').trim()
     || (requireEscrow ? '' : '0x0000000000000000000000000000000000000000');
   if (!/^0x[0-9a-f]{40}$/i.test(escrow) || !POLYGON_RPC_URL)
     throw new Error('A ligação à carteira competitiva ainda não está configurada.');
   return {
+    cardOnly,
     provider: getPolygonProvider() as unknown as WisdomWalletConfig['provider'],
     rpcUrl: POLYGON_RPC_URL,
     chainId: POLYGON_CHAIN_ID,
@@ -103,6 +106,11 @@ export function competitiveError(error: unknown): string {
     wallet_changed: 'A conta da carteira mudou. Seleciona novamente a conta associada à partida.',
     wrong_chain: 'Seleciona a rede Polygon na carteira.',
     authorization_expired: 'A autorização expirou. Atualiza a operação para obter uma nova.',
+    insufficient_distinct_creatures: 'These collections need six distinct creatures between them. Try another opponent.',
+    ownership_required: 'Verify the Polygon wallet that owns your three creatures.',
+    ownership_unavailable: 'Ownership could not be verified. Try again shortly.',
+    three_creatures_required: 'Your verified wallet needs three different creatures.',
+    hardcore_unavailable: 'The card-only escrow is not available yet.',
     connection_failed: 'Could not reach the server. Try again.',
     match_not_playable: 'The duel is over or has not started yet.',
     distribution_locked: 'A distribuição já foi aprovada e está fechada a alterações.',

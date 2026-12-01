@@ -36,7 +36,7 @@ export default function LeagueStandings() {
     try {
       const next = await competitive.league(seasonId || undefined);
       setData(next);
-      if (!seasonId && next.seasons.length) setSeasonId(next.seasons[0].id);
+      if (!seasonId && next.seasons.length) setSeasonId((next.seasons.find(s => s.status === 'active' && s.fundingStatus === 'finalized') ?? next.seasons.find(s => s.status === 'active') ?? next.seasons[0]).id);
     } catch (e) {
       setError(competitiveError(e));
     }
@@ -46,6 +46,7 @@ export default function LeagueStandings() {
   }, [refresh]);
   const season = data?.seasons.find((s) => s.id === seasonId),
     award = season?.allocations?.find((a) => a.playerId === user?.id);
+  const funded = season?.fundingStatus === 'finalized' && season.budgetAtomic !== '0';
   const decimals = Number(season?.terms.tokenDecimals ?? 18);
   const run = async (action: () => Promise<unknown>) => {
     setBusy(true);
@@ -68,7 +69,7 @@ export default function LeagueStandings() {
   };
   return (
     <PageShell contentClassName="space-y-6">
-      <Link to="/competition" className="text-cyan-200">
+      <Link to="/" className="text-cyan-200">
         ← Modos de jogo
       </Link>
       <h1 className="text-4xl font-bold">Classificação e prémios</h1>
@@ -87,7 +88,7 @@ export default function LeagueStandings() {
         </select>
       </label>
       {!data?.seasons.length ? (
-        <p>A primeira temporada será publicada depois de definidos o orçamento e as datas.</p>
+        <p>A aguardar a primeira temporada Ranked.</p>
       ) : null}
       {season ? (
         <Panel className="space-y-3 p-6">
@@ -97,17 +98,7 @@ export default function LeagueStandings() {
           <p>
             {localDate(season.startsAt)} — {localDate(season.endsAt)}
           </p>
-          <p>
-            Fundo: <strong>{formatGem(season.budgetAtomic, decimals)} GEM</strong> ·{' '}
-            {season.fundingStatus === 'finalized'
-              ? 'financiamento confirmado'
-              : 'financiamento por confirmar'}
-            . Prémios: 50% / 30% / 20%.
-          </p>
-          <p>
-            Reclamações até {localDate(season.reviewEndsAt)}.{' '}
-            {season.claimDeadline ? `Levantamentos até ${localDate(season.claimDeadline)}.` : ''}
-          </p>
+          {funded && <p>Bolsa confirmada de <strong>{formatGem(season.budgetAtomic, decimals)} GEM</strong>. Distribuição de 50%, 30% e 20%. Reclamações até {localDate(season.reviewEndsAt)}.</p>}
           {award ? (
             <div className="space-y-3">
               <p>
@@ -126,11 +117,11 @@ export default function LeagueStandings() {
                 Elo inicial 1500, K = 32. As primeiras dez partidas são provisórias. No máximo duas partidas
                 contra o mesmo adversário contam em 24 horas.
               </p>
-              <p>
+              {funded && <p>
                 Para prémios: dez partidas válidas, três adversários diferentes, carteira verificada até ao
                 fecho e ausência de sanções ou revisões pendentes. Empates usam o Elo com seis casas decimais;
                 os prémios das posições empatadas são repartidos igualmente.
-              </p>
+              </p>}
               <p>
                 As parcelas não atribuídas, os resíduos e os montantes não levantados regressam ao financiador
                 após o prazo de 90 dias. Se não houver finalização, a recuperação fica disponível 90 dias após
@@ -149,7 +140,7 @@ export default function LeagueStandings() {
           <caption className="sr-only">Elo, partidas válidas e elegibilidade para prémios</caption>
           <thead>
             <tr className="border-b border-white/20">
-              {['Posição', 'Jogador', 'Elo', 'Partidas', 'Adversários', 'Prémios'].map((label) => (
+              {['Posição', 'Jogador', 'Elo', 'Partidas', 'Adversários', ...(funded ? ['Prémios'] : [])].map((label) => (
                 <th className="p-3" key={label} scope="col">
                   {label}
                 </th>
@@ -171,11 +162,11 @@ export default function LeagueStandings() {
                 </td>
                 <td className="p-3">{row.games}</td>
                 <td className="p-3">{row.distinctOpponents}</td>
-                <td className="p-3">
+                {funded && <td className="p-3">
                   {row.eligibility.eligible
                     ? 'Elegível'
                     : row.eligibility.reasons.map((r) => reasons[r]).join('; ')}
-                </td>
+                </td>}
               </tr>
             ))}
           </tbody>
@@ -185,7 +176,7 @@ export default function LeagueStandings() {
         <ArenaButton variant="ghost" loading={busy} onClick={() => void run(refresh)}>
           Atualizar classificação
         </ArenaButton>
-        {user && !polygonWallet ? (
+        {funded && user && !polygonWallet ? (
           <ArenaButton
             loading={busy}
             onClick={() =>
