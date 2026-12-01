@@ -1,3 +1,4 @@
+import { COMPETITIVE_CATALOG } from '@mythicalb/wisdom-duel-engine/competitive';
 import { gameReducer, initializeGame } from './state.js';
 import { createGameRandomState } from './random.js';
 import { isValidAction, type RuleValidationResult } from './rules.js';
@@ -7,7 +8,7 @@ import { GUIDED_TEAM, type TrainingMode } from '../utils/trainingMode.js';
 export const GUIDED_CARD_ID = 'aerial1';
 export const HUMAN_ID = 'local-player';
 export const BOT_ID = 'bot';
-export const BOT_TEAM = ['adaro', 'lisovik', 'kappa'];
+export const BOT_TEAM = ['dudugera', 'lisovik', 'kappa'];
 export type GuideStep = 'welcome' | 'draw' | 'rotate' | 'watch' | 'summon' | 'end' | 'wait-for-strike' | 'strike' | 'complete' | 'handoff' | 'free';
 export type TrainingAction = Exclude<GameAction, { type: 'SET_GAME_STATE' | 'INITIALIZE_GAME' }>;
 export interface TrainingSession {
@@ -29,10 +30,12 @@ export type TrainingEvent =
 
 /** A prepared, reproducible practice deal; every subsequent move uses the real rules. */
 export function createTrainingSession(team: string[], mode: TrainingMode, gameId: string): TrainingSession {
+  const playerTeam = mode === 'guided' ? GUIDED_TEAM : team;
+  const botTeam = [...new Set([...BOT_TEAM, ...COMPETITIVE_CATALOG])].filter(id => !playerTeam.includes(id)).slice(0, 3);
   const game = initializeGame({
     gameId, player1Id: HUMAN_ID, player2Id: BOT_ID,
-    player1SelectedIds: mode === 'guided' ? GUIDED_TEAM : team,
-    player2SelectedIds: BOT_TEAM,
+    player1SelectedIds: playerTeam,
+    player2SelectedIds: botTeam,
   }, mode === 'guided' ? createGameRandomState('42'.repeat(32)) : undefined);
   if (mode === 'guided') {
     const marketIndex = game.market.findIndex(card => card.id === GUIDED_CARD_ID);

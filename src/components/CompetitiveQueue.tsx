@@ -67,7 +67,9 @@ export default function CompetitiveQueue({ group }: { group: QueueGroup | null }
           : action === 'queue_accept'
             ? { matchId: queue?.match?.matchId }
             : {};
-      apply(await competitive.queue(action, params));
+      apply(action === 'queue_enter' && group && 'seasonId' in group
+        ? await competitive.invoke<WisdomQueueState>('league', {action: 'ranked_enter', seasonId: group.seasonId})
+        : await competitive.queue(action, params));
       setConnectionError('');
     } catch (e) {
       setError(competitiveError(e));

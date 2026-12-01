@@ -49,7 +49,7 @@ export default function OpenDuels({ selected, signedIn, disabled, revision, onJo
           const label = 'Duel ' + room.match_id.slice(0, 8).toUpperCase();
           return <li key={room.match_id} className="flex flex-wrap items-center justify-between gap-3 py-3">
             <div><strong>{label}</strong>{room.match_id === selected && <span className="ml-2 text-amber-200">Your selection</span>}
-              <p className="text-sm text-slate-300">Open until <time dateTime={room.expires_at}>{new Date(room.expires_at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}</time></p>
+              <p className="text-sm text-slate-300">{room.turn_seconds ?? 30}s per turn · Open until <time dateTime={room.expires_at}>{new Date(room.expires_at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}</time></p>
             </div>
             <ArenaButton disabled={disabled} aria-label={`${signedIn ? 'Join' : 'Sign in to join'} ${label}`} onClick={() => onJoin(room.match_id)}>
               {signedIn ? 'Join duel' : 'Sign in to join'}

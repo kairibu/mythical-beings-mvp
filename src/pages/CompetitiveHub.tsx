@@ -1,13 +1,14 @@
 import { Link } from 'react-router-dom';
 import { PageShell, Panel } from '../components/ui/index.js';
-import { WEEKLY_CHALLENGE_ENABLED } from '../config/release.js';
+import { CASUAL_DUELS_ENABLED, WEEKLY_CHALLENGE_ENABLED } from '../config/release.js';
 const entries = [
-  ['/watch', 'Watch live', 'Follow the board and the turns of a duel in progress.'],
+  ...(CASUAL_DUELS_ENABLED ? [['/duels/public', 'Free play', 'Choose three creatures in secret from your own offer. Play with the full catalogue.']] : []),
+  ['/league', 'Ranked', 'Play with creatures from your NFT collection and earn seasonal Elo.'],
+  ['/hardcore', 'Hardcore', 'One of the defeated player’s three creatures goes to the winner.'],
+  ['/standings', 'Elo leaderboard', 'See ratings and results for the current season.'],
   ...(WEEKLY_CHALLENGE_ENABLED ? [['/challenge', 'Weekly Challenge', 'Find a duel and see the standings for each edition.']] : []),
-  ['/bot-selection', 'Treinar', 'Aprende as regras e experimenta equipas.'],
-  ['/league', 'Jogar na liga', 'Uma oferta igual para ambos. Sem NFTs nem aposta.'],
-  ['/wagers', 'Duelos com aposta', 'GEM e uma das cartas utilizadas estão em jogo.'],
-  ['/standings', 'Classificação e prémios', 'Consulta a temporada, a elegibilidade e os prémios.'],
+  ['/watch', 'Watch live', 'Follow the board and turns of a duel in progress.'],
+  ['/bot-selection', 'Practice', 'Learn the rules and try a team against the bot.'],
 ];
 export default function CompetitiveHub() {
   return (

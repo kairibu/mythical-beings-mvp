@@ -27,6 +27,26 @@ function page(projection: CompetitiveProjection, actor: string) {
 }
 
 describe('weekly challenge arena', () => {
+  it('counts down on the board, then enables actions and keeps the opposing hand size visible', async () => {
+    const {projection, actor} = await fixture();
+    const rival = projection.players.find(p => p.id !== actor)!;
+    vi.useFakeTimers();
+    try {
+      page({...projection, clock:{...projection.clock, turnMs:45000, startsAt:new Date(Date.parse(now)+3000).toISOString()}}, actor);
+      const turn = screen.getByRole('button', {name:'End Turn'});
+      expect(turn).toBeDisabled();
+      expect(screen.getByText('3', {selector:'.wd-start-overlay strong'})).toBeVisible();
+      expect(screen.getByLabelText('Opponent’s hand, '+rival.hand.count+' cards')).toBeVisible();
+      await act(async () => vi.advanceTimersByTime(1100));
+      expect(screen.getByText('2', {selector:'.wd-start-overlay strong'})).toBeVisible();
+      await act(async () => vi.advanceTimersByTime(1000));
+      expect(screen.getByText('1', {selector:'.wd-start-overlay strong'})).toBeVisible();
+      await act(async () => vi.advanceTimersByTime(1050));
+      expect(screen.getByText('Go!')).toBeVisible();
+      expect(turn).toBeEnabled();
+    } finally { vi.useRealTimers(); }
+  });
+
   it('starts a new turn animation on handoff and keeps the same one during a decision', () => {
     const { rerender } = render(<TurnCallout turn={1} playerId="north" label="Your turn" />);
     const callout = screen.getByText('Your turn');

@@ -51,6 +51,7 @@ function Preparation({
   const closeInspection = useCallback(() => setInspectedCard(null), []);
   const { polygonWallet, connectPolygonWallet, user } = useAuth();
   const { state: navigationState } = useLocation();
+  const cardOnly = match.mode === 'wager' && match.stakeAtomic === '0';
   const storageKey = `wisdom-economy:${user?.id}:${match.matchId}`;
   useEffect(() => {
     try {
@@ -76,7 +77,7 @@ function Preparation({
     const { executeWisdomWager } = await import('@mythicalb/sdk/wisdom-duel-wallet');
     const result = await executeWisdomWager(
       competitive,
-      competitiveWalletConfig(),
+      competitiveWalletConfig(true, cardOnly),
       match.matchId,
       kind,
       (hash) => {
@@ -103,6 +104,7 @@ function Preparation({
   const outcomeFinished = match.status === 'finished';
   return (
     <Panel className="space-y-4 p-6">
+      {match.roomRules && <p>{match.turnSeconds} seconds per turn</p>}
       {match.status === 'waiting' && match.mode === 'casual' ? <DuelInvitation matchId={match.matchId} retryListing={navigationState?.retryListing === true} /> : null}
       {match.status === 'waiting' && match.mode === 'wager' ? (
         <>
@@ -112,7 +114,7 @@ function Preparation({
             <input
               className="mt-2 w-full rounded border border-white/20 bg-slate-950 p-3"
               readOnly
-              value={`${location.origin}/wagers?join=${match.matchId}&mode=${match.mode}`}
+              value={`${location.origin}/${cardOnly ? 'hardcore' : 'wagers'}?join=${match.matchId}&mode=${match.mode}`}
               onFocus={(e) => e.target.select()}
             />
           </label>
@@ -133,10 +135,10 @@ function Preparation({
       ) : null}
       {match.mode === 'wager' ? (
         <>
-          <p className="text-lg">
+          {!cardOnly && <p className="text-lg">
             Aposta por jogador:{' '}
             <strong>{formatGem(match.stakeAtomic ?? '0', match.tokenDecimals ?? 18)} GEM</strong>
-          </p>
+          </p>}
           {!polygonWallet ? (
             <ArenaButton loading={busy} onClick={() => void run(connectPolygonWallet)}>
               Associar carteira Polygon
@@ -145,8 +147,8 @@ function Preparation({
           {match.status === 'depositing' ? (
             <>
               <p>
-                Se perderes, perdes a aposta GEM e uma das três cartas utilizadas. Perder a última cópia pode
-                deixar a carteira abaixo do mínimo para outro duelo. A liga gratuita continua disponível.
+                {cardOnly ? 'Ao entrar, aceitas que uma das três criaturas escolhidas será entregue ao vencedor em caso de derrota.' : <>Se perderes, perdes a aposta GEM e uma das três cartas utilizadas. Perder a última cópia pode
+                deixar a carteira abaixo do mínimo para outro duelo. A liga gratuita continua disponível.</>}
               </p>
               {!match.deposited ? (
                 <label className="flex gap-3">
@@ -155,7 +157,7 @@ function Preparation({
                     checked={acknowledged}
                     onChange={(e) => setAcknowledged(e.target.checked)}
                   />
-                  Compreendo a aposta e a possível perda de uma carta.
+                  {cardOnly ? 'Compreendo que uma das minhas três cartas está em risco.' : 'Compreendo a aposta e a possível perda de uma carta.'}
                 </label>
               ) : null}
               <ArenaButton
@@ -163,18 +165,17 @@ function Preparation({
                 disabled={!polygonWallet || match.deposited || !acknowledged}
                 onClick={() => void run(() => transact('deposit'))}
               >
-                {match.deposited ? 'Depósito confirmado' : 'Depositar GEM'}
+                {match.deposited ? 'Entrada confirmada' : cardOnly ? 'Confirmar entrada Hardcore' : 'Depositar GEM'}
               </ArenaButton>
               <p>
-                {match.opponentDeposited
-                  ? 'O adversário já depositou.'
-                  : 'À espera do depósito do adversário.'}
+                {match.opponentDeposited ? 'O adversário confirmou a entrada.' : 'À espera do adversário.'}
               </p>
             </>
           ) : null}
           {match.status === 'locking' ? (
             <>
               <p>As duas equipas estão fechadas. Cada jogador bloqueia agora as suas três cartas.</p>
+              {cardOnly && <p>Cartas em risco: {match.selection?.map(id => creatures.find(c => c.id === id)?.name ?? id).join(', ')}.</p>}
               <ArenaButton
                 loading={busy}
                 disabled={match.locked}
@@ -220,7 +221,7 @@ function Preparation({
                 onClick={() =>
                   void run(async () => {
                     const { getWisdomDeferredCards } = await import('@mythicalb/sdk/wisdom-duel-wallet');
-                    setDeferredCards(await getWisdomDeferredCards(competitiveWalletConfig(), match.matchId));
+                    setDeferredCards(await getWisdomDeferredCards(competitiveWalletConfig(true, cardOnly), match.matchId));
                   })
                 }
               >
@@ -250,7 +251,7 @@ function Preparation({
                           const { claimWisdomDeferredCard } =
                             await import('@mythicalb/sdk/wisdom-duel-wallet');
                           setCardClaimHash(
-                            await claimWisdomDeferredCard(competitiveWalletConfig(), cardId, cardRecipient),
+                            await claimWisdomDeferredCard(competitiveWalletConfig(true, cardOnly), cardId, cardRecipient),
                           );
                         })
                       }
@@ -286,7 +287,7 @@ function Preparation({
             Choose three creatures · <Countdown deadline={match.deadline} serverNow={serverNow} />
           </h2>
           <p>Your team stays hidden until both players confirm. Once you confirm your team, your choices are final.</p>
-          <p>When both teams are ready, anyone can watch the board. Your hand stays private. Each turn lasts 30 seconds. Missing two of your turns in a row without a move loses the duel.</p>
+          <p>When both teams are ready, anyone can watch the board. Your hand stays private. Each turn lasts {match.turnSeconds ?? 30} seconds. Missing two of your turns in a row without a move loses the duel.</p>
           <p>Open a card to read its ability and Wisdom cycle. Choose your three creatures below.</p>
           <section className="wd wd-selection-grid rounded-xl p-4" aria-label="Available creatures">
             {(match.offer ?? []).map((id) => {
@@ -321,7 +322,7 @@ function Preparation({
           <ArenaButton
             loading={busy}
             disabled={Boolean(match.selection) || selected.length !== 3}
-            onClick={() => void run(() => competitive.selection(match.matchId, selected))}
+            onClick={() => void run(() => match.roomRules && match.mode === 'league' ? competitive.invoke('league', { action: 'ranked_select', boardProtocol: 1, matchId: match.matchId, creatureIds: selected }) : competitive.selection(match.matchId, selected))}
           >
             {match.selection ? 'Team confirmed' : 'Confirm team'}
           </ArenaButton>
@@ -373,10 +374,10 @@ export default function CompetitiveMatch() {
     ['preparing','selecting','initializing','playing'].includes(match.status) && !projection?.outcome;
   const call = useInvitationCall(canCall ? matchId : null, user?.id);
   const callControls = call && <DuelCallControls model={call.model} view={call.view} />;
-  const lobbyPath = casualDuel ? '/duels/public' : data?.match.mode === 'wager' ? '/wagers' : standingsPath;
-  if (projection && user && data) {
+  const lobbyPath = casualDuel ? '/duels/public' : data?.match.mode === 'wager' ? (data.match.stakeAtomic === '0' ? '/hardcore' : '/wagers') : standingsPath;
+  if (projection && user && data && data.match.status !== 'cancelled') {
     return <>
-      <ChallengeArena key={matchId} projection={projection} playerId={user.id} lobbyPath={lobbyPath} casualDuel={casualDuel} callControls={callControls}
+      <ChallengeArena key={matchId} projection={projection} playerId={user.id} lobbyPath={lobbyPath} casualDuel={casualDuel} callControls={callControls} ratingResult={data.match.ratingResult}
         sending={sending} retryable={retryable} error={error} send={submit} />
       {projection.outcome && data.match.mode === 'wager' && <PageShell><Preparation match={data.match} serverNow={data.serverNow} refresh={refresh} /></PageShell>}
     </>;

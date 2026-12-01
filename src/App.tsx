@@ -70,7 +70,7 @@ function AppContent() {
           <Route path="/bot-game" element={<BotGame />} />
           <Route path="/leaderboard" element={<Navigate to="/standings" replace />} />
           <Route path="/standings" element={<LeagueStandings />} />
-          <Route path="/competition" element={PVP_ENABLED ? <CompetitiveHub /> : <Navigate to={WEEKLY_CHALLENGE_ENABLED ? '/challenge' : '/'} replace />} />
+          <Route path="/competition" element={<CompetitiveHub />} />
           {WEEKLY_CHALLENGE_ENABLED ? <Route path="/challenge" element={<WeeklyChallenge />} /> : null}
           {CASUAL_DUELS_ENABLED ? <Route path="/duels" element={<CasualDuels />} /> : null}
           {CASUAL_DUELS_ENABLED ? <Route path="/duels/public" element={<CasualDuels publicLobby />} /> : null}
@@ -88,7 +88,8 @@ function AppContent() {
             <Route path="/duel/:matchId" element={<CompetitiveMatch />} />
             <Route path="/replay/:matchId" element={<CompetitiveReplay />} />
             <Route path="/league-admin" element={<LeagueAdmin />} />
-            <Route path="/league" element={PVP_ENABLED ? <LeagueQueue /> : <Navigate to="/" replace />} />
+            <Route path="/league" element={<LeagueQueue />} />
+            <Route path="/hardcore" element={<WagerLobby hardcore />} />
           </Route>
           <Route path="*" element={<NotFound />} />
           </Routes>
