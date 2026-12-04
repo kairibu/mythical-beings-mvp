@@ -11,6 +11,7 @@ import { useTurnTimer } from '../hooks/useTurnTimer.js';
 import { useTrainingBot } from '../hooks/useTrainingBot.js';
 import { usePortraitViewport } from '../hooks/usePortraitViewport.js';
 import { useTrainingMotion } from '../hooks/useTrainingMotion.js';
+import { useActionLogLines } from '../hooks/useActionLogLines.js';
 import { useTrainingAudio } from '../hooks/useTrainingAudio.js';
 import TrainingSoundControls from '../components/training/TrainingSoundControls.js';
 import { useDirectCards } from '../hooks/useDirectCards.js';
@@ -24,6 +25,8 @@ import TrainingTrays, { type TrayTab } from '../components/training/TrainingTray
 import TrainingCoach from '../components/training/TrainingCoach.js';
 import TrainingDialog from '../components/training/TrainingDialog.js';
 import DuelTargetChoices from '../components/game/DuelTargetChoices.js';
+import ActionLog from '../components/game/ActionLog.js';
+import { flattenHistory } from '../utils/actionLog.js';
 import { ArenaHeader, DuelArena, PowerMedallion, TurnCallout } from '../components/game/DuelArena.js';
 import TrainingIntro, { type IntroProgress } from '../components/training/TrainingIntro.js';
 import type { DisplayCard } from '../components/training/TrainingCard.js';
@@ -70,6 +73,7 @@ function PracticeMatch({ team, mode, gameId, rulesOpen, openRules, resumeDuel, o
   const motionLayerRef = useRef<HTMLDivElement>(null);
   const audio = useTrainingAudio(orientationPaused);
   const { capture, announcement, summary, history, presenting, finish } = useTrainingMotion(game, containerRef, motionLayerRef, `${directCards}-${tab}`, orientationPaused || rulesOpen || introOpen, audio.presentation, !lessonBonus);
+  const logLines = useActionLogLines(containerRef);
   // One pulse per guided step, on whatever the player must touch next.
   const glowTarget = useGuideGlow(guide, session.selectedId, introOpen || orientationPaused || rulesOpen, presenting);
   const onAction = useCallback((action: TrainingAction) => { finish(); capture(); dispatch({ type: 'play', action }); }, [capture, finish]);
@@ -179,13 +183,13 @@ function PracticeMatch({ team, mode, gameId, rulesOpen, openRules, resumeDuel, o
     <div className="wd-game-layout">
       <TrainingBoard direct={directCards} session={session} onAction={onAction} onInspect={setInspection} glow={glowTarget} hud={{
         opponent: <PowerMedallion owner={BOT_ID} label="Bot" power={bot.power} side="opponent" handSize={bot.hand.length} actions={!playerTurn ? { remaining: actionsLeft, total: game.actionsPerTurn } : undefined} />,
-        turn: <TurnCallout turn={game.turn} playerId={game.players[game.currentPlayerIndex].id} complete={gameOver} detail={(pending?.playerId === HUMAN_ID ? pending.prompt : summary) || ''} label={gameOver ? 'Duel complete' : playerTurn ? 'Your turn' : 'Bot’s turn'} />,
+        turn: <TurnCallout turn={game.turn} playerId={game.players[game.currentPlayerIndex].id} complete={gameOver} prompt={(pending?.playerId === HUMAN_ID ? pending.prompt : '') || ''} label={gameOver ? 'Duel complete' : playerTurn ? 'Your turn' : 'Bot’s turn'} />,
         player: <PowerMedallion owner={HUMAN_ID} label="Your" power={player.power} side="player" actions={playerTurn ? { remaining: actionsLeft, total: game.actionsPerTurn } : undefined} />,
       }} />
       <TrainingTrays direct={directCards} session={session} tab={tab} setTab={setTab} onAction={onAction} onSelect={instanceId => dispatch({ type: 'select', instanceId })} onInspect={setInspection} glow={glowTarget} />
     </div>
     <footer className="wd-actionbar">
-      <div className="wd-action-context"><p className={session.rejected ? 'wd-error' : summary && !selected && !pending && !session.feedback ? 'wd-idle-hint' : ''} role={session.rejected ? 'alert' : 'status'}>{session.feedback || message}</p></div>
+      <div className="wd-action-context"><p className={session.rejected ? 'wd-error' : summary && !selected && !pending && !session.feedback ? 'wd-idle-hint' : ''} role={session.rejected ? 'alert' : 'status'}>{session.feedback || message}</p><ActionLog entries={flattenHistory(history, 8)} lines={logLines} /></div>
       <div className="wd-action-buttons">
         {selected && <button className="wd-icon-button" aria-label="Cancel card selection" onClick={() => dispatch({ type: 'select', instanceId: null })}><X size={18} /></button>}
         <button className="wd-discard-button" data-motion-anchor="discard" aria-label={`Discard pile, ${game.discardPile.length} ${game.discardPile.length === 1 ? 'card' : 'cards'}`} onClick={() => setDialog('discard')}><Layers size={17} /><span>{game.discardPile.length}</span><span className="wd-discard-label">Discards</span></button>
