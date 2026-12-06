@@ -24,7 +24,9 @@ describe('bundle budget', () => {
       // Raised for the i18n runtime: see the rationale in bundle-budget-policy.mjs.
       // Phase 3 step 30a raised 134 → 140 KiB for the remaining extraction catalog growth.
       // Phase 3 step 30b raised 140 → 150 KiB for the lesson prose (measured 141.51 KiB).
-      initialJavaScriptGzipBytes: 150 * 1024,
+      // Phase 3 step 32c raised 150 → 155 KiB for the five large competitive-tree pages
+      // (measured 151.40 KiB).
+      initialJavaScriptGzipBytes: 155 * 1024,
       largestJavaScriptChunkGzipBytes: 80 * 1024,
       // Raised from 20 KiB in Phase 1 for the language selector styles (measured 20.09 KiB).
       initialCssGzipBytes: 20.5 * 1024,
