@@ -29,13 +29,19 @@ export const bundleBudgets = {
   // ~60 keys). Remaining growth: GameScreen's remaining literals, step 33 smoke test, and
   // the Phase 4 cardNames/cardText catalogs, so 155 KiB covers the plan with headroom.
   // Re-measure and tighten at Phase 5.
-  initialJavaScriptGzipBytes: 155 * 1024,
+  // Phase 5 re-tighten 155 → 154 KiB: measured 153.15 KiB at the final gate (leg 13,
+  // Phase 5 complete). All extraction phases are done, so the accumulated headroom
+  // shrinks to 0.85 KiB above the measurement; future growth needs a new documented
+  // raise, mirroring the Phase 0 precedent.
+  initialJavaScriptGzipBytes: 154 * 1024,
   largestJavaScriptChunkGzipBytes: 80 * 1024,
   // Raised from 20 KiB for the Phase 1 language selector. The shared `LanguageMenu`
   // (cog-wheel dialog + NavBar dropdown) and its radio/select styles are legitimately
   // required i18n UI and cannot be code-split out of the global stylesheet.
   // Measured: 20.09 KiB after Phase 1 (was ~20.00 KiB before). Re-tighten at Phase 5.
-  initialCssGzipBytes: 20.5 * 1024,
+  // Phase 5 re-tighten 20.5 → 20.25 KiB: measured 20.09 KiB at the final gate; a small
+  // buffer remains for ordinary style churn, larger growth needs a documented raise.
+  initialCssGzipBytes: 20.25 * 1024,
 };
 
 const forbiddenInitialJavaScriptMarkers = [
