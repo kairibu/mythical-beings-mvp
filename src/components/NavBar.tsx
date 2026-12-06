@@ -1,6 +1,9 @@
+import { useRef } from 'react';
 import { Link, NavLink, useMatch } from 'react-router-dom';
-import { BookOpen, Bot, Home, LogIn, LogOut, Swords, Trophy, User, UserCircle, WalletCards } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { BookOpen, Bot, Home, Languages, LogIn, LogOut, Swords, Trophy, User, UserCircle, WalletCards } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth.js';
+import LanguageMenu from './LanguageMenu.js';
 import { cn } from './ui/cn.js';
 import { formatAddress } from '../utils/format.js';
 import { CASUAL_DUELS_ENABLED, PVP_ENABLED, TRAINING_PREVIEW_ENABLED, WEEKLY_CHALLENGE_ENABLED } from '../config/release.js';
@@ -27,6 +30,8 @@ const NavBar: React.FC = () => {
     : user?.isGuest
       ? 'Guest'
       : displayName || user?.email || 'Player';
+
+  const languageSelector = <NavBarLanguage />;
 
   const navItems = [
     { to: '/', label: 'Home', icon: Home },
@@ -58,6 +63,7 @@ const NavBar: React.FC = () => {
         {WEEKLY_CHALLENGE_ENABLED ? <NavLink to="/challenge" aria-label="Weekly Challenge"><Trophy size={17} /><span>Challenge</span></NavLink> : null}
         <NavLink to="/how-to-play" aria-label="How to Play"><BookOpen size={17} /><span>Rules</span></NavLink>
         {user && polygonWallet && <Link to="/profile" aria-label="Profile"><User size={17} /></Link>}
+        <NavBarLanguage />
         {user ? <button onClick={handleSignOut} aria-label="Sign out"><LogOut size={17} /></button> : <Link to="/#account" aria-label="Sign in to Play Hub"><UserCircle size={17} /><span className="wd-account-label">Account</span></Link>}
       </div>
     </nav>
@@ -105,6 +111,7 @@ const NavBar: React.FC = () => {
       </div>
 
       <div className="flex items-center gap-3">
+        {languageSelector}
         {loading ? (
           <div className="h-9 w-32 animate-pulse rounded-xl bg-white/10" />
         ) : (
@@ -169,3 +176,31 @@ const NavBar: React.FC = () => {
 };
 
 export default NavBar;
+
+/**
+ * Global language selector: available before entering any match, unlike the
+ * in-arena cog-wheel entry. A dropdown wrapping the shared `LanguageMenu`.
+ */
+function NavBarLanguage() {
+  const { t } = useTranslation();
+  const details = useRef<HTMLDetailsElement>(null);
+  return (
+    <details
+      ref={details}
+      className="wd-nav-language"
+      onBlur={event => {
+        if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
+      }}
+    >
+      <summary className="wd-nav-language-summary" title={t('language.label')}>
+        <Languages size={17} aria-hidden />
+        <span className="wd-account-label">{t('language.label')}</span>
+      </summary>
+      <div className="wd-nav-language-panel">
+        <LanguageMenu onLocaleChanged={() => {
+          if (details.current) details.current.open = false;
+        }} />
+      </div>
+    </details>
+  );
+}

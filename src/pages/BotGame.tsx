@@ -52,7 +52,7 @@ function PracticeMatch({ team, mode, gameId, rulesOpen, openRules, resumeDuel, o
   const [tab, setTab] = useState<TrayTab>('market');
   const [inspection, setInspection] = useState<DisplayCard | null>(null);
   const closeInspection = useCallback(() => setInspection(null), []);
-  const [boardDialog, setDialog] = useState<'history' | 'resign' | 'discard' | 'sound' | null>(null);
+  const [boardDialog, setDialog] = useState<'history' | 'resign' | 'discard' | 'sound' | 'language' | null>(null);
   const dialog = rulesOpen ? 'rules' : boardDialog;
   const [resultDismissed, setResultDismissed] = useState(false);
   const portrait = usePortraitViewport();
@@ -177,7 +177,8 @@ function PracticeMatch({ team, mode, gameId, rulesOpen, openRules, resumeDuel, o
     activeSide={gameOver ? undefined : playerTurn ? 'player' : 'opponent'} title="Wisdom Duel — Solo practice" announcement={announcement}
     header={<ArenaHeader warning={clockWarning} clock={gameOver ? undefined : clockPaused ? 'Clock paused' : clockRunning ? clockText : '—'} onRules={openRules}>
       <TrainingSoundControls preferences={audio.preferences} update={audio.update} error={audio.error} play={audio.presentation.play}
-        open={dialog === 'sound' && !pending && !inspection && (!gameOver || resultDismissed)} onOpen={() => setDialog('sound')} onClose={() => setDialog(null)} />
+        open={dialog === 'sound' && !pending && !inspection && (!gameOver || resultDismissed)} onOpen={() => setDialog('sound')} onClose={() => setDialog(null)}
+        languageOpen={dialog === 'language' && !pending && !inspection && (!gameOver || resultDismissed)} onOpenLanguage={() => setDialog('language')} onCloseLanguage={() => setDialog(null)} />
     </ArenaHeader>}>
     {!gameOver && !introOpen && <TrainingCoach session={session} direct={directCards} lessonBonus={lessonBonus} glow={glowTarget} onStart={() => dispatch({ type: 'start-guide' })} onSkip={() => dispatch({ type: 'skip-guide' })} onShowBonus={() => dispatch({ type: 'show-bonus' })} onContinue={() => dispatch({ type: 'continue' })} />}
     <div className="wd-game-layout">

@@ -12,7 +12,11 @@ export const bundleBudgets = {
   // real size instead of leaving headroom permanently loose.
   initialJavaScriptGzipBytes: 134 * 1024,
   largestJavaScriptChunkGzipBytes: 80 * 1024,
-  initialCssGzipBytes: 20 * 1024,
+  // Raised from 20 KiB for the Phase 1 language selector. The shared `LanguageMenu`
+  // (cog-wheel dialog + NavBar dropdown) and its radio/select styles are legitimately
+  // required i18n UI and cannot be code-split out of the global stylesheet.
+  // Measured: 20.09 KiB after Phase 1 (was ~20.00 KiB before). Re-tighten at Phase 5.
+  initialCssGzipBytes: 20.5 * 1024,
 };
 
 const forbiddenInitialJavaScriptMarkers = [
