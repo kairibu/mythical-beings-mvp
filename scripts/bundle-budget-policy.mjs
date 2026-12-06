@@ -1,5 +1,16 @@
 export const bundleBudgets = {
-  initialJavaScriptGzipBytes: 110 * 1024,
+  // Raised from 110 KiB for the i18n scaffolding. Every rendered string goes through
+  // `t()`, so the i18next 27 + react-i18next 18 runtime cannot be lazy-loaded out of the
+  // first paint. Measured initial JS (entry + modulepreload, gzip):
+  //   107.30 KiB before i18n (commit 0001622) → ~127.8 KiB after. The runtime alone is
+  //   ~18.8 KiB (attributable as `vendor-i18n` when the manual chunk split is enabled,
+  //   otherwise part of the anonymous `vendor` chunk); the rest is the English catalog
+  //   and the bootstrap wiring.
+  // This is an explicit, documented budget increase, not a silent overflow: the ~6 KiB
+  // of headroom above the measurement covers the English source catalog growth of the
+  // remaining extraction phases. Re-measure at Phase 5 and tighten this back toward the
+  // real size instead of leaving headroom permanently loose.
+  initialJavaScriptGzipBytes: 134 * 1024,
   largestJavaScriptChunkGzipBytes: 80 * 1024,
   initialCssGzipBytes: 20 * 1024,
 };

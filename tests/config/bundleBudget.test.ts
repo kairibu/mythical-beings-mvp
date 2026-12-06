@@ -11,7 +11,7 @@ import {
 const rootFile = (path: string) => readFileSync(resolve(process.cwd(), path), 'utf8');
 
 const withinBudget: BundleMeasurements = {
-  initialJavaScriptGzipBytes: 110 * 1024,
+  initialJavaScriptGzipBytes: 134 * 1024,
   largestJavaScriptChunkGzipBytes: 80 * 1024,
   initialCssGzipBytes: 20 * 1024,
   initialJavaScriptFiles: 1,
@@ -21,7 +21,8 @@ const withinBudget: BundleMeasurements = {
 describe('bundle budget', () => {
   it('keeps an explicit initial-load baseline', () => {
     expect(bundleBudgets).toEqual({
-      initialJavaScriptGzipBytes: 110 * 1024,
+      // Raised for the i18n runtime: see the rationale in bundle-budget-policy.mjs.
+      initialJavaScriptGzipBytes: 134 * 1024,
       largestJavaScriptChunkGzipBytes: 80 * 1024,
       initialCssGzipBytes: 20 * 1024,
     });
