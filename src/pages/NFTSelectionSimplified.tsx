@@ -12,10 +12,11 @@ import { creatures as creatureData } from '@mythicalb/wisdom-duel-engine/catalog
 import { ArenaButton, ErrorRecoveryPanel, Panel, SpinnerEmblem, StatusBadge } from '../components/ui/index.js';
 import { cn } from '../components/ui/cn.js';
 import { clearBotCreatureSelection, writeBotCreatureSelection } from '../utils/botSelection.js';
+import { useTranslation } from 'react-i18next';
 import {
-  CHAMPIONSHIP_MESSAGE,
+  CHAMPIONSHIP_KEY,
   TRAINING_PREVIEW_ENABLED,
-  TRAINING_PREVIEW_LABEL,
+  TRAINING_PREVIEW_KEY,
 } from '../config/release.js';
 
 // --- Define ALL_CREATURES constant ---
@@ -36,6 +37,7 @@ function dealTrainingHand(): Creature[] {
 }
 
 const NFTSelectionSimplified: React.FC<NFTSelectionSimplifiedProps> = ({ mode = 'pvp' }) => {
+  const { t } = useTranslation();
   const isBotMode = mode === 'bot';
   const [selected, setSelected] = useState<string[]>([]);
   const [timer, setTimer] = useState(60);
@@ -354,7 +356,7 @@ const NFTSelectionSimplified: React.FC<NFTSelectionSimplifiedProps> = ({ mode = 
           {isBotMode && (
             <StatusBadge tone="amber">
               <Bot className="h-3.5 w-3.5" aria-hidden />
-              {TRAINING_PREVIEW_ENABLED ? TRAINING_PREVIEW_LABEL : 'Training Setup'}
+              {TRAINING_PREVIEW_ENABLED ? t(TRAINING_PREVIEW_KEY) : 'Training Setup'}
             </StatusBadge>
           )}
         </div>
@@ -380,7 +382,7 @@ const NFTSelectionSimplified: React.FC<NFTSelectionSimplifiedProps> = ({ mode = 
                   : 'Choose exactly 3 creatures to enter the arena. You cannot select more than 3.'}
               </p>
               {isBotMode && TRAINING_PREVIEW_ENABLED && (
-                <p className="mt-2 text-sm text-amber-100/80">{CHAMPIONSHIP_MESSAGE}</p>
+                <p className="mt-2 text-sm text-amber-100/80">{t(CHAMPIONSHIP_KEY)}</p>
               )}
               {isBotMode && (
                 <ArenaButton
