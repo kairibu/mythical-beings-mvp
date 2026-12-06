@@ -26,10 +26,12 @@ describe('bundle budget', () => {
       // Phase 3 step 30b raised 140 → 150 KiB for the lesson prose (measured 141.51 KiB).
       // Phase 3 step 32c raised 150 → 155 KiB for the five large competitive-tree pages
       // (measured 151.40 KiB).
-      initialJavaScriptGzipBytes: 155 * 1024,
+      // Phase 5 re-tightened 155 → 154 KiB: measured 153.15 KiB at the final gate.
+      initialJavaScriptGzipBytes: 154 * 1024,
       largestJavaScriptChunkGzipBytes: 80 * 1024,
       // Raised from 20 KiB in Phase 1 for the language selector styles (measured 20.09 KiB).
-      initialCssGzipBytes: 20.5 * 1024,
+      // Phase 5 re-tightened 20.5 → 20.25 KiB (measured 20.09 KiB at the final gate).
+      initialCssGzipBytes: 20.25 * 1024,
     });
     expect(evaluateBundleMeasurements(withinBudget)).toEqual([]);
   });
