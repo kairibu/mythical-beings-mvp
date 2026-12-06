@@ -1,5 +1,7 @@
 import React from 'react';
 import { Wand2 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import { GameState, PendingEffectChoice, PendingEffectResolution } from '../../game/types.js';
 import { ArenaButton, Panel, StatusBadge } from '../ui/index.js';
 import { cn } from '../ui/cn.js';
@@ -12,16 +14,16 @@ type PendingEffectPanelProps = {
   onResolve: (resolution: PendingEffectResolution) => void;
 };
 
-const choiceSubtitle = (choice: PendingEffectChoice): string => {
+const choiceSubtitle = (choice: PendingEffectChoice, t: TFunction): string => {
   switch (choice.kind) {
     case 'knowledge':
-      return `Knowledge on ${choice.creatureId}`;
+      return t('table.pendingKnowledgeOn', { creature: choice.creatureId });
     case 'creature':
-      return 'Creature';
+      return t('cards.creature');
     case 'hand':
-      return 'Hand card';
+      return t('table.handCard');
     case 'market':
-      return 'Market card';
+      return t('table.marketCard');
   }
 };
 
@@ -32,6 +34,7 @@ const choiceKey = (choice: PendingEffectChoice): string => {
 };
 
 const PendingEffectPanel: React.FC<PendingEffectPanelProps> = ({ gameState, currentPlayerId, onResolve }) => {
+  const { t } = useTranslation();
   const pending = gameState.pendingEffect;
   if (!pending) return null;
 
@@ -44,15 +47,15 @@ const PendingEffectPanel: React.FC<PendingEffectPanelProps> = ({ gameState, curr
           <div>
             <StatusBadge tone={isResolver ? 'violet' : 'muted'}>
               <Wand2 className="h-3.5 w-3.5" aria-hidden />
-              Card Effect
+              {t('table.cardEffect')}
             </StatusBadge>
             <h2 className="mt-3 font-display text-2xl text-slate-50">
-              {pending.sourceKnowledgeName || 'Resolve effect'}
+              {pending.sourceKnowledgeName || t('table.resolveEffect')}
             </h2>
             <p className="mt-1 text-sm text-slate-300">{pending.prompt}</p>
           </div>
           {!isResolver && (
-            <StatusBadge tone="blue">Waiting for opponent</StatusBadge>
+            <StatusBadge tone="blue">{t('table.waitingOpponent')}</StatusBadge>
           )}
         </div>
 
@@ -79,7 +82,7 @@ const PendingEffectPanel: React.FC<PendingEffectPanelProps> = ({ gameState, curr
                     )}
                   </div>
                   <p className="mt-2 truncate text-sm font-bold text-slate-100">{choice.label}</p>
-                  <p className="truncate text-[11px] uppercase tracking-normal text-slate-500">{choiceSubtitle(choice)}</p>
+                  <p className="truncate text-[11px] uppercase tracking-normal text-slate-500">{choiceSubtitle(choice, t)}</p>
                 </button>
               ))}
             </div>
@@ -91,14 +94,14 @@ const PendingEffectPanel: React.FC<PendingEffectPanelProps> = ({ gameState, curr
                   variant="ghost"
                   onClick={() => onResolve({ effectId: pending.id, skip: true })}
                 >
-                  Skip
+                  {t('table.skip')}
                 </ArenaButton>
               )}
             </div>
           </>
         ) : (
           <div className="mt-5 rounded-xl border border-white/10 bg-white/[0.03] p-4 text-sm text-slate-300">
-            Waiting for the required player to choose a target.
+            {t('table.waitingChooser')}
           </div>
         )}
       </Panel>

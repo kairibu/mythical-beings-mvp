@@ -67,15 +67,15 @@ const Card: React.FC<CardProps> = ({
   const hasPrimaryButton = canUsePrimaryAction || canInspect;
 
   const getCardTypeLabel = () => {
-    if (showBack) return 'Hidden card';
+    if (showBack) return t('motion.hiddenCard');
     const view = getCardPresentation(card, undefined, t);
-    return `${view.typeLabel}, ${view.valueLabel}`;
+    return t('table.cardTypeAria', { type: view.typeLabel, value: view.valueLabel });
   };
 
   const effectiveAriaLabel = ariaLabel || [
-    showBack ? 'Hidden card' : card.name,
+    showBack ? t('motion.hiddenCard') : card.name,
     getCardTypeLabel(),
-    isCardSelected ? 'selected' : null,
+    isCardSelected ? t('table.ariaSelected') : null,
   ].filter(Boolean).join(', ');
 
   const calculateZoomFrame = useCallback(() => {
@@ -211,7 +211,7 @@ const Card: React.FC<CardProps> = ({
         )}
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeaveOriginalCard}
-        title={showBack ? 'Hidden card' : card.name}
+        title={showBack ? t('motion.hiddenCard') : card.name}
       >
         <button
           type="button"
@@ -255,7 +255,7 @@ const Card: React.FC<CardProps> = ({
               event.stopPropagation();
               handleInspect();
             }}
-            aria-label={`Inspect ${card.name}`}
+            aria-label={t('cards.inspect', { name: card.name })}
           >
             <Info className="h-3.5 w-3.5" aria-hidden />
           </button>
