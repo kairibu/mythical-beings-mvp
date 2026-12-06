@@ -264,6 +264,92 @@ const de = {
     rotationAria: 'Drehung {{degrees}} Grad, Schritt {{step}} von {{total}}',
     finalRotation: ', letzte Drehung',
   },
+  /**
+   * Vom Spiel übernommene Kartennamen, geschlüsselt nach den IDs des
+   * `@mythicalb/wisdom-duel-engine/catalog` (plan-il8n.md Phase 4; siehe
+   * `src/i18n/engineText.ts` und `scripts/i18n-list-card-ids.mjs`).
+   */
+  cardNames: {
+    adaro: 'Adaro',
+    caapora: 'Caapora',
+    dudugera: 'Dudugera',
+    inkanyamba: 'Inkanyamba',
+    japinunus: 'Japinunus',
+    kappa: 'Kappa',
+    kyzy: 'Kyzy',
+    lisovik: 'Lisovik',
+    pele: 'Pele',
+    tarasca: 'Tarasca',
+    trempulcahue: 'Trempulcahue',
+    lafaic: 'Lafaic',
+    tsenehale: 'Tsenehale',
+    tulpar: 'Tulpar',
+    'zhar-ptitsa': 'Zhar Ptitsa',
+    aerial1: 'Lepidoptera',
+    aerial2: 'Blauer Himmel',
+    aerial3: 'Eule',
+    aerial4: 'Chiropter',
+    aerial5: 'Migration',
+    aquatic1: 'Tsunami',
+    aquatic2: 'Asteroid',
+    aquatic3: 'Hurrikan',
+    aquatic4: 'Delphinidae',
+    aquatic5: 'Galapago',
+    terrestrial1: 'Ursus',
+    terrestrial2: 'Schlange',
+    terrestrial3: 'Erdbeben',
+    terrestrial4: 'Feuer',
+    terrestrial5: 'Lupus',
+  },
+  /** Vom Spiel übernommener Regeltext: passive Fähigkeit bzw. Karteneffekt, geschlüsselt wie `cardNames`. */
+  cardText: {
+    adaro: 'Wenn du eine Wasser-Wissenskarte auf Adaro ausspielst, ziehst du die erste Karte vom Markt, ohne eine Aktion zu verbrauchen.',
+    caapora: 'Zu Beginn deines Zuges: Hat dein Gegner mehr Karten auf der Hand als du, fügst du ihm 1 Schaden zu.',
+    dudugera: 'Das Ausspielen einer Wissenskarte auf Dudugera verbraucht keine Aktion.',
+    inkanyamba: 'Wenn du eine Wasser-Wissenskarte ziehst, darfst du eine Karte vom Markt abwerfen.',
+    japinunus: 'Wenn du eine Luft-Wissenskarte ausspielst, erhältst du 1 Kraft.',
+    kappa: 'Das Ausspielen einer Wasser-Wissenskarte auf eines deiner Wesen verbraucht keine Aktion.',
+    kyzy: 'Immer wenn ein Spieler eine Erd-Wissenskarte ausspielt, wirft dein Gegner eine Karte ab.',
+    lisovik: 'Wenn eine deiner Erd-Wissenskarten das Spiel verlässt, fügst du deinem Gegner 1 Schaden zu.',
+    pele: 'Wenn du eine Erd-Wissenskarte ausspielst, wirfst du eine gegnerische Wissenskarte im Spiel mit geringerem Weisheitsbedarf ab.',
+    tarasca: 'Wenn dein Gegner eine Erd-Wissenskarte ausspielt, fügst du ihm 1 Schaden zu.',
+    trempulcahue: 'Solange du Verteidigung hast, erhältst du 1 zusätzliche Verteidigung.',
+    lafaic: 'Wenn du eine Wasser-Wissenskarte auf Lafaic ausspielst, wähle eine deiner anderen Wissenskarten im Spiel und drehe sie einen Schritt.',
+    tsenehale: 'Wenn eine Luft-Wissenskarte das Spiel verlässt, erhältst du 1 Kraft.',
+    tulpar: 'Wenn du eine Luft-Wissenskarte ausspielst, darfst du eines deiner Wesen drehen, ohne eine Aktion zu verbrauchen.',
+    'zhar-ptitsa': 'Schaden durch eine Luft-Wissenskarte auf Zhar Ptitsa ignoriert Verteidigung.',
+    aerial1: 'Beim Ausspielen erhältst du 1 Kraft.',
+    aerial2: 'In deiner Wissensphase erhältst du die für diese Drehung angezeigte Kraft.',
+    aerial3: 'Solange sie im Spiel ist, haben deine Wesen +1 Weisheit.',
+    aerial4: 'Immer wenn Chiropter Schaden verursacht, erhältst du ebenso viel Kraft.',
+    aerial5: 'In deiner Wissensphase drehst du jedes gegnerische Wesen, wenn möglich, einen Schritt zurück.',
+    aquatic1: 'In deiner Wissensphase drehst du eine deiner anderen Wissenskarten einen Schritt.',
+    aquatic2: 'Solange sie im Spiel ist, erhältst du 1 Verteidigung, wenn das Wesen gegenüber von Asteroid keine Wissenskarte hat.',
+    aquatic3: 'Solange sie im Spiel ist, kann dein Gegner keine Wissenskarten auf das Wesen ausspielen, das Hurrikan gegenüberliegt.',
+    aquatic4: 'Beim Ausspielen ziehst du eine Karte vom Markt, ohne eine Aktion zu verbrauchen.',
+    aquatic5: 'Bei der letzten Drehung erhältst du eine zusätzliche Aktion in deinem nächsten Zug.',
+    terrestrial1: 'Wenn Ursus Schaden verursacht, fügst du 1 zusätzlichen Schaden zu, wenn das Wesen gegenüber von Ursus keine Wissenskarte hat.',
+    terrestrial2: 'Beim Ausspielen siehst du dir die Hand deines Gegners an und wählst eine Karte, die er abwirft.',
+    terrestrial3: 'In deiner Wissensphase fügst du Schaden in Höhe der Weisheit des Wesens zu, das Erdbeben hält.',
+    terrestrial4: 'In deiner Wissensphase wirfst du jede gegnerische Wissenskarte im Spiel ab, die höchstens 2 Weisheit erfordert.',
+    terrestrial5: 'Bei der letzten Drehung wirfst du eine gegnerische Wissenskarte im Spiel ab und erhältst eine zusätzliche Aktion in deinem nächsten Zug.',
+  },
+  /**
+   * Kompatibilitätsübersetzungen für die Effekt-Aufforderungsvorlagen des Spiels
+   * (siehe `src/i18n/engineText.ts`). Unbekannte oder veränderte Aufforderungen
+   * bleiben auf Englisch.
+   */
+  engine: {
+    pending: {
+      pele: 'Pele: Wähle eine gegnerische Wissenskarte mit geringerem Weisheitsbedarf als {{name}}.',
+      tulpar: 'Tulpar: Wähle eines deiner Wesen zum Drehen.',
+      lafaic: 'Lafaic: Wähle eine andere Wissenskarte zum Drehen.',
+      inkanyamba: 'Inkanyamba: Du darfst eine Karte vom Markt abwerfen.',
+      handLimit: 'Wähle eine Karte zum Abwerfen, bis deine Hand 5 Karten hat.',
+      opponentHandDiscard: '{{name}}: Wähle eine Handkarte des Gegners zum Abwerfen.',
+      marketDraw: '{{name}}: Wähle eine Marktkarte zum Ziehen.',
+    },
+  },
   /** Gemeinsames Duellbrett (`DuelBoard` in `TrainingBoard.tsx`), im Trainings- und Wettkampfbereich. */
   board: {
     ariaLabel: 'Duellbrett',
@@ -720,6 +806,7 @@ const de = {
     },
     pending: {
       aria: 'Karteneffekt auflösen',
+      discardChoiceAria: '{{name}} abwerfen',
       skip: 'Effekt überspringen',
     },
     resign: {

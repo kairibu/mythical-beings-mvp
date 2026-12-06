@@ -5,6 +5,7 @@ import Card from '../components/Card.js';
 import { Creature, Knowledge } from '../game/types.js';
 import { creatures as creatureData, knowledgeCards as knowledgeData } from '@mythicalb/wisdom-duel-engine/catalog';
 import { ArenaLink, Input, PageShell, Panel, StatusBadge } from '../components/ui/index.js';
+import { localizeCardText } from '../i18n/engineText.js';
 
 const ALL_CREATURES: Creature[] = creatureData as Creature[];
 const ALL_KNOWLEDGES: Knowledge[] = knowledgeData as Knowledge[];
@@ -196,7 +197,7 @@ const HowToPlay: React.FC = () => {
                 <div className="mb-3 h-[210px] w-[150px]">
                   <Card card={creature} isDisabled={true} imageLoading="lazy" />
                 </div>
-                <p className="max-w-[170px] text-xs leading-5 text-slate-400">{creature.passiveAbility}</p>
+                <p className="max-w-[170px] text-xs leading-5 text-slate-400">{localizeCardText(t, creature.id, creature.passiveAbility)}</p>
               </div>
             ))}
             </div>

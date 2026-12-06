@@ -1,5 +1,6 @@
 import { getDisplayCardById } from './cardCatalog.js';
 import type { TFunction } from 'i18next';
+import { localizeCardName } from '../i18n/engineText.js';
 import type { PublicMatchEvent } from '@mythicalb/wisdom-duel-engine/competitive';
 
 /** Match event types → message keys, resolved at render time with the caller's `t`. */
@@ -31,6 +32,16 @@ const logTokens = {
 } as const;
 
 const escapeRegExp = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/**
+ * Rewrites the engine's creature-zone ID in summon sentences into a localized
+ * display name. Without a `t` the engine-provided English name is kept.
+ */
+const localizeTargetName = (target: string, t?: TFunction): string => {
+  const card = getDisplayCardById(target);
+  if (!card) return target;
+  return t ? localizeCardName(t, card.id, card.name) : card.name;
+};
 
 const YOU_VERB_FORMS: Record<string, string> = {
   absorbs: 'absorb',
@@ -70,11 +81,11 @@ export const formatGameHistoryEntry = (
     .replace(/^\[(?:Final|On final rotation)\]\s*/i, 'On final rotation · ')
     .replace(/^\[[^\]]+\]\s*/, '')
     .replace(/^(.+) summoned (.+) onto (.+)\.$/, (_, actor, card, target) =>
-      `${actor} played ${card} on ${getDisplayCardById(target)?.name ?? target}.`)
+      `${actor} played ${card} on ${localizeTargetName(target, t)}.`)
     .replace(/^(.+) replaced (.+) with (.+) onto (.+)\.$/, (_, actor, previous, card, target) =>
-      `${actor} played ${card} on ${getDisplayCardById(target)?.name ?? target}, replacing ${previous}.`)
+      `${actor} played ${card} on ${localizeTargetName(target, t)}, replacing ${previous}.`)
     .replace(/\b(summons|summon) (.+) onto (.+)\.$/, (_, verb, card, target) =>
-      `${verb === 'summons' ? 'plays' : 'play'} ${card} on ${getDisplayCardById(target)?.name ?? target}.`)
+      `${verb === 'summons' ? 'plays' : 'play'} ${card} on ${localizeTargetName(target, t)}.`)
     .replace(/\bDudugera allows summoning (.+) onto itself without spending an action\./, 'Playing $1 on Dudugera uses no action.')
     .replace(/\bKappa allows summoning aquatic knowledge (.+) without spending an action\./, 'Kappa lets you play $1 without spending an action.')
     .replace(/^Game \S+ initialized\./, 'Game initialized.');

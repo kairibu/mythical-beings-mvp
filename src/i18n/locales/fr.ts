@@ -264,6 +264,91 @@ const fr = {
     rotationAria: 'Rotation {{degrees}} degrés, étape {{step}} sur {{total}}',
     finalRotation: ', rotation finale',
   },
+  /**
+   * Noms de cartes propriété du moteur, codés par les IDs du
+   * `@mythicalb/wisdom-duel-engine/catalog` (plan-il8n.md phase 4 ; voir
+   * `src/i18n/engineText.ts` et `scripts/i18n-list-card-ids.mjs`).
+   */
+  cardNames: {
+    adaro: 'Adaro',
+    caapora: 'Caapora',
+    dudugera: 'Dudugera',
+    inkanyamba: 'Inkanyamba',
+    japinunus: 'Japinunus',
+    kappa: 'Kappa',
+    kyzy: 'Kyzy',
+    lisovik: 'Lisovik',
+    pele: 'Pele',
+    tarasca: 'Tarasca',
+    trempulcahue: 'Trempulcahue',
+    lafaic: 'Lafaic',
+    tsenehale: 'Tsenehale',
+    tulpar: 'Tulpar',
+    'zhar-ptitsa': 'Zhar Ptitsa',
+    aerial1: 'Lepidoptera',
+    aerial2: 'Ciel bleu',
+    aerial3: 'Hibou',
+    aerial4: 'Chiropter',
+    aerial5: 'Migration',
+    aquatic1: 'Tsunami',
+    aquatic2: 'Astéroïde',
+    aquatic3: 'Ouragan',
+    aquatic4: 'Delphinidae',
+    aquatic5: 'Galapago',
+    terrestrial1: 'Ursus',
+    terrestrial2: 'Serpent',
+    terrestrial3: 'Séisme',
+    terrestrial4: 'Feu',
+    terrestrial5: 'Lupus',
+  },
+  /** Texte de règles propriété du moteur : capacité passive ou effet de la carte, codé comme `cardNames`. */
+  cardText: {
+    adaro: 'Lorsque vous jouez une carte de Savoir Eau sur Adaro, piochez la première carte du Marché sans dépenser d’action.',
+    caapora: 'Au début de votre tour, si votre adversaire a plus de cartes en main que vous, infligez-lui 1 dégât.',
+    dudugera: 'Jouer une carte de Savoir sur Dudugera ne dépense pas d’action.',
+    inkanyamba: 'Lorsque vous piochez une carte de Savoir Eau, vous pouvez défausser une carte du Marché.',
+    japinunus: 'Lorsque vous jouez une carte de Savoir Air, gagnez 1 Puissance.',
+    kappa: 'Jouer une carte de Savoir Eau sur l’une de vos Créatures ne dépense pas d’action.',
+    kyzy: 'Chaque fois que l’un des joueurs joue une carte de Savoir Terre, votre adversaire défausse une carte.',
+    lisovik: 'Lorsque l’une de vos cartes de Savoir Terre quitte le jeu, infligez 1 dégât à votre adversaire.',
+    pele: 'Lorsque vous jouez une carte de Savoir Terre, défaussez une carte de Savoir adverse en jeu dont l’exigence de Sagesse est inférieure.',
+    tarasca: 'Lorsque votre adversaire joue une carte de Savoir Terre, infligez-lui 1 dégât.',
+    trempulcahue: 'Tant que vous avez de la Défense, gagnez 1 Défense supplémentaire.',
+    lafaic: 'Lorsque vous jouez une carte de Savoir Eau sur Lafaic, choisissez une de vos autres cartes de Savoir en jeu et faites-la tourner d’un cran.',
+    tsenehale: 'Lorsqu’une carte de Savoir Air quitte le jeu, gagnez 1 Puissance.',
+    tulpar: 'Lorsque vous jouez une carte de Savoir Air, vous pouvez faire tourner l’une de vos Créatures sans dépenser d’action.',
+    'zhar-ptitsa': 'Les dégâts infligés par une carte de Savoir Air sur Zhar Ptitsa ignorent la Défense.',
+    aerial1: 'À la mise en jeu, gagnez 1 Puissance.',
+    aerial2: 'Pendant votre phase de Savoir, gagnez la Puissance indiquée pour cette rotation.',
+    aerial3: 'Tant qu’elle est en jeu, vos Créatures ont +1 de Sagesse.',
+    aerial4: 'Chaque fois que Chiropter inflige des dégâts, gagnez autant de Puissance.',
+    aerial5: 'Pendant votre phase de Savoir, faites tourner chaque Créature adverse d’un cran en arrière si possible.',
+    aquatic1: 'Pendant votre phase de Savoir, faites tourner d’un cran une de vos autres cartes de Savoir.',
+    aquatic2: 'Tant qu’elle est en jeu, gagnez 1 Défense si la Créature face à Astéroïde n’a pas de carte de Savoir.',
+    aquatic3: 'Tant qu’elle est en jeu, votre adversaire ne peut pas jouer de cartes de Savoir sur la Créature face à Ouragan.',
+    aquatic4: 'À la mise en jeu, piochez une carte du Marché sans dépenser d’action.',
+    aquatic5: 'À la rotation finale, gagnez une action supplémentaire à votre prochain tour.',
+    terrestrial1: 'Lorsque Ursus inflige des dégâts, infligez 1 dégât supplémentaire si la Créature face à Ursus n’a pas de carte de Savoir.',
+    terrestrial2: 'À la mise en jeu, regardez la main de votre adversaire et choisissez une carte qu’il défaussera.',
+    terrestrial3: 'Pendant votre phase de Savoir, infligez des dégâts égaux à la Sagesse de la Créature portant Séisme.',
+    terrestrial4: 'Pendant votre phase de Savoir, défaussez chaque carte de Savoir adverse en jeu exigeant 2 de Sagesse ou moins.',
+    terrestrial5: 'À la rotation finale, défaussez une carte de Savoir adverse en jeu et gagnez une action supplémentaire à votre prochain tour.',
+  },
+  /**
+   * Traductions de compatibilité pour les modèles d’invite d’effet en attente du moteur
+   * (voir `src/i18n/engineText.ts`). Les invites inconnues ou modifiées restent en anglais.
+   */
+  engine: {
+    pending: {
+      pele: 'Pele : choisissez une carte de Savoir adverse avec une exigence de Sagesse inférieure à {{name}}.',
+      tulpar: 'Tulpar : choisissez une de vos Créatures à faire tourner.',
+      lafaic: 'Lafaic : choisissez une autre carte de Savoir à faire tourner.',
+      inkanyamba: 'Inkanyamba : vous pouvez défausser une carte du Marché.',
+      handLimit: 'Choisissez une carte à défausser jusqu’à ce que votre main ait 5 cartes.',
+      opponentHandDiscard: '{{name}} : choisissez une carte de la main adverse à défausser.',
+      marketDraw: '{{name}} : choisissez une carte du Marché à piocher.',
+    },
+  },
   /** Plateau de duel partagé (`DuelBoard` dans `TrainingBoard.tsx`), utilisé par les arbres entraînement et compétitif. */
   board: {
     ariaLabel: 'Plateau de duel',
@@ -720,6 +805,7 @@ const fr = {
     },
     pending: {
       aria: 'Résoudre l’effet de la carte',
+      discardChoiceAria: 'Défausser {{name}}',
       skip: 'Ignorer l’effet',
     },
     resign: {

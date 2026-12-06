@@ -280,6 +280,91 @@ export const en = {
     rotationAria: 'Rotation {{degrees}} degrees, step {{step}} of {{total}}',
     finalRotation: ', final rotation',
   },
+  /**
+   * Engine-owned card names, keyed by `@mythicalb/wisdom-duel-engine/catalog` IDs
+   * (plan-il8n.md Phase 4; see `src/i18n/engineText.ts` and
+   * `scripts/i18n-list-card-ids.mjs`). Values match the engine catalog exactly.
+   */
+  cardNames: {
+    adaro: 'Adaro',
+    caapora: 'Caapora',
+    dudugera: 'Dudugera',
+    inkanyamba: 'Inkanyamba',
+    japinunus: 'Japinunus',
+    kappa: 'Kappa',
+    kyzy: 'Kyzy',
+    lisovik: 'Lisovik',
+    pele: 'Pele',
+    tarasca: 'Tarasca',
+    trempulcahue: 'Trempulcahue',
+    lafaic: 'Lafaic',
+    tsenehale: 'Tsenehale',
+    tulpar: 'Tulpar',
+    'zhar-ptitsa': 'Zhar Ptitsa',
+    aerial1: 'Lepidoptera',
+    aerial2: 'Blue Sky',
+    aerial3: 'Owl',
+    aerial4: 'Chiropter',
+    aerial5: 'Migration',
+    aquatic1: 'Tsunami',
+    aquatic2: 'Asteroid',
+    aquatic3: 'Hurricane',
+    aquatic4: 'Delphinidae',
+    aquatic5: 'Galapago',
+    terrestrial1: 'Ursus',
+    terrestrial2: 'Serpent',
+    terrestrial3: 'Earthquake',
+    terrestrial4: 'Fire',
+    terrestrial5: 'Lupus',
+  },
+  /** Engine-owned rules text: creature `passiveAbility` / knowledge `effect`, keyed like `cardNames`. */
+  cardText: {
+    adaro: 'When you play a Water Knowledge card on Adaro, draw the first card from the Market without spending an action.',
+    caapora: 'At the start of your turn, if your opponent has more cards in hand than you, deal 1 damage to them.',
+    dudugera: 'Playing a Knowledge card on Dudugera uses no action.',
+    inkanyamba: 'When you draw a Water Knowledge card, you may discard one card from the Market.',
+    japinunus: 'When you play an Air Knowledge card, gain 1 Power.',
+    kappa: 'Playing a Water Knowledge card on any of your Creatures uses no action.',
+    kyzy: 'Whenever either player plays an Earth Knowledge card, your opponent discards one card.',
+    lisovik: 'When one of your Earth Knowledge cards leaves play, deal 1 damage to your opponent.',
+    pele: 'When you play an Earth Knowledge card, discard one opposing Knowledge card in play with a lower Wisdom requirement.',
+    tarasca: 'When your opponent plays an Earth Knowledge card, deal 1 damage to them.',
+    trempulcahue: 'While you have Defense, gain 1 additional Defense.',
+    lafaic: 'When you play a Water Knowledge card on Lafaic, choose one of your other Knowledge cards in play and rotate it one step.',
+    tsenehale: 'When any Air Knowledge card leaves play, gain 1 Power.',
+    tulpar: 'When you play an Air Knowledge card, you may rotate one of your Creatures without spending an action.',
+    'zhar-ptitsa': 'Damage dealt by an Air Knowledge card on Zhar Ptitsa bypasses Defense.',
+    aerial1: 'On play, gain 1 Power.',
+    aerial2: 'During your Knowledge Phase, gain the Power shown for this rotation.',
+    aerial3: 'While in play, your Creatures have +1 Wisdom.',
+    aerial4: 'Whenever Chiropter deals damage, gain that much Power.',
+    aerial5: 'During your Knowledge Phase, rotate each opposing Creature back one step if possible.',
+    aquatic1: 'During your Knowledge Phase, rotate one of your other Knowledge cards one step.',
+    aquatic2: 'While in play, gain 1 Defense if the Creature facing Asteroid has no Knowledge card.',
+    aquatic3: 'While in play, your opponent cannot play Knowledge cards on the Creature facing Hurricane.',
+    aquatic4: 'On play, draw one card from the Market without spending an action.',
+    aquatic5: 'On final rotation, gain one extra action on your next turn.',
+    terrestrial1: 'When Ursus deals damage, deal 1 additional damage if the Creature facing Ursus has no Knowledge card.',
+    terrestrial2: 'On play, look at your opponent’s hand and choose one card for them to discard.',
+    terrestrial3: 'During your Knowledge Phase, deal damage equal to the Wisdom of the Creature holding Earthquake.',
+    terrestrial4: 'During your Knowledge Phase, discard every opposing Knowledge card in play that requires 2 Wisdom or less.',
+    terrestrial5: 'On final rotation, discard one opposing Knowledge card in play and gain one extra action on your next turn.',
+  },
+  /**
+   * Compatibility translations for the engine's pending-effect prompt templates
+   * (see `src/i18n/engineText.ts`). Unknown or drifted engine prompts stay English.
+   */
+  engine: {
+    pending: {
+      pele: 'Pele: choose an opposing Knowledge card with a lower Wisdom requirement than {{name}}.',
+      tulpar: 'Tulpar: choose one of your creatures to rotate.',
+      lafaic: 'Lafaic: choose one other Knowledge card to rotate.',
+      inkanyamba: 'Inkanyamba: you may discard one card from the Market.',
+      handLimit: 'Choose a card to discard until your hand has 5 cards.',
+      opponentHandDiscard: '{{name}}: choose one opponent hand card to discard.',
+      marketDraw: '{{name}}: choose one Market card to draw.',
+    },
+  },
   /** Shared duel board (`DuelBoard` in `TrainingBoard.tsx`), used by the training and competitive trees. */
   board: {
     ariaLabel: 'Duel board',
@@ -738,6 +823,7 @@ export const en = {
     },
     pending: {
       aria: 'Resolve the card effect',
+      discardChoiceAria: 'Discard {{name}}',
       skip: 'Skip effect',
     },
     resign: {

@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Creature, Knowledge } from '../game/types.js';
 import DigitalCardFace from './DigitalCardFace.js';
 import { getCardPresentation } from '../utils/digitalCards.js';
+import { localizeCardName } from '../i18n/engineText.js';
 
 interface CardDetailOverlayProps {
   card: Creature | Knowledge | null;
@@ -95,7 +96,7 @@ const CardDetailOverlay: React.FC<CardDetailOverlayProps> = ({ card, open, onClo
         <div className="sticky top-0 z-10 mb-3 flex items-center justify-between gap-3 rounded-lg bg-[#09151e] p-1">
           <div>
             {contextLabel && <p className="text-xs text-cyan-200">{contextLabel}</p>}
-            <h2 id="card-detail-title" className="font-display text-xl font-bold">{showBack ? t('motion.hiddenCard') : card.name}</h2>
+            <h2 id="card-detail-title" className="font-display text-xl font-bold">{showBack ? t('motion.hiddenCard') : localizeCardName(t, card.id, card.name)}</h2>
             {!showBack && <span className="text-xs text-slate-300">{presentation.valueLabel}</span>}
           </div>
           <button ref={closeButtonRef} type="button" className="grid h-11 w-11 shrink-0 place-items-center rounded-lg border border-white/15 text-slate-100 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-cyan-200" onClick={onClose} aria-label={t('table.closeDetails')}>
