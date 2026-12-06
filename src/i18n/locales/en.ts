@@ -27,6 +27,10 @@ export const en = {
     loadingArena: 'Loading arena…',
     skipToContent: 'Skip to main content',
     playerShort: 'Player {{id}}',
+    /** `GameScreen` fallback labels when no profile name/address resolves. */
+    player1: 'Player 1',
+    player2: 'Player 2',
+    player: 'Player',
   },
   dialog: {
     close: 'Close dialog',
@@ -1484,6 +1488,19 @@ export const en = {
         timedOut: 'Game initialization timed out. Please refresh and try again.',
       },
     },
+  },
+  /** Phase 3 step 31 remnant: `GameScreen` shell (loading/error fallbacks, settlement
+   * recovery banner, hand-column labels). Raw backend error strings pass through. */
+  gameScreen: {
+    loading: 'Loading game...',
+    loadFailed: 'Failed to load game state.',
+    invalidData: 'Invalid game data received.',
+    playerHand: '{{name}} Hand',
+    waitingPlayerData: 'Waiting for player data...',
+    settlementPending: 'Settlement pending',
+    settlementNotice: 'Competitive GEM settlement was not submitted. Retry from this browser to release escrow funds.',
+    settlementRetry: 'Retry settlement',
+    settlementFailed: 'Competitive GEM settlement failed.',
   },
   /** Keys referenced by `src/config/release.ts`. */
   release: {
