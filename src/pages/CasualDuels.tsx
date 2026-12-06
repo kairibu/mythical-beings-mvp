@@ -83,42 +83,42 @@ export default function CasualDuels({ publicLobby = false }: { publicLobby?: boo
 
   const joinForm = (
     <Panel className="space-y-4 p-6">
-      <h2 className="text-xl font-bold">{invitation ? 'You have a duel invitation' : 'Join a friend'}</h2>
+      <h2 className="text-xl font-bold">{invitation ? t('duels.inviteHeading') : t('duels.joinFriend')}</h2>
       <form className="space-y-4" onSubmit={event => { event.preventDefault(); void enter(room); }}>
-        <label className="block">Invitation link or room code
+        <label className="block">{t('duels.inviteLabel')}
           <Input className="mt-2" autoCapitalize="none" autoComplete="off" spellCheck={false} required value={room} onChange={event => setRoom(event.target.value)} />
         </label>
-        {invitedTime && <p>{invitedTime} seconds per turn</p>}
+        {invitedTime && <p>{t('duels.secondsPerTurn', { seconds: invitedTime })}</p>}
         <ArenaButton type="submit" loading={busy} disabled={loading || !room.trim() || Boolean(activeRoom)}>
-          {player ? 'Join duel' : 'Sign in to join duel'}
+          {player ? t('openDuels.join') : t('duels.signInJoin')}
         </ArenaButton>
       </form>
     </Panel>
   );
 
   return <PageShell contentClassName="max-w-2xl space-y-5">
-    <h1 className="text-4xl font-bold">{publicLobby ? 'Public duels' : 'Challenge a friend'}</h1>
-    <nav aria-label="Duel lobbies" className="flex flex-wrap gap-3">
-      <NavLink end to="/duels/public" className="duel-lobby-link">Public duels</NavLink>
-      <NavLink end to="/duels" className="duel-lobby-link">Private invitations</NavLink>
-      <Link to="/watch" className="duel-lobby-link">Watch live</Link>
+    <h1 className="text-4xl font-bold">{publicLobby ? t('invite.publicDuels') : t('duels.title')}</h1>
+    <nav aria-label={t('duels.navAria')} className="flex flex-wrap gap-3">
+      <NavLink end to="/duels/public" className="duel-lobby-link">{t('invite.publicDuels')}</NavLink>
+      <NavLink end to="/duels" className="duel-lobby-link">{t('duels.navPrivate')}</NavLink>
+      <Link to="/watch" className="duel-lobby-link">{t('duels.watchLive')}</Link>
     </nav>
-    <p>{publicLobby ? 'Join an open room or create a duel that any Play Hub player can join. Entry is free.' : 'Create a private duel and send the invitation to one other player. Both players need a Play Hub account. Entry is free.'}</p>
+    <p>{publicLobby ? t('duels.introPublic') : t('duels.introPrivate')}</p>
     {activeRoom && <Panel className="space-y-2 p-6" role="status">
-      <h2 className="text-xl font-bold">You already have a duel</h2>
-      <Link className="text-cyan-200 underline" to={`/duel/${activeRoom}`}>Return to your duel</Link>
+      <h2 className="text-xl font-bold">{t('duels.activeHeading')}</h2>
+      <Link className="text-cyan-200 underline" to={`/duel/${activeRoom}`}>{t('duels.returnToDuel')}</Link>
     </Panel>}
     {publicLobby ? <OpenDuels selected={invitationCode(invitation) ?? ''} signedIn={Boolean(player)} disabled={loading || busy || Boolean(activeRoom)}
       revision={revision} onJoin={code => void enter(code)} /> : invitation && joinForm}
     <Panel className="space-y-4 p-6">
-      <h2 className="text-xl font-bold">{publicLobby ? 'Create a public duel' : 'Create a private duel'}</h2>
-      <label className="block">Time per turn <select className="ml-2 rounded bg-slate-900 p-2" value={turnSeconds} onChange={e => setTurnSeconds(e.target.value === '30' ? 30 : 45)}>
-        <option value="45">45 seconds</option><option value="30">30 seconds</option>
+      <h2 className="text-xl font-bold">{publicLobby ? t('duels.createPublicHeading') : t('duels.createPrivateHeading')}</h2>
+      <label className="block">{t('duels.timePerTurn')} <select className="ml-2 rounded bg-slate-900 p-2" value={turnSeconds} onChange={e => setTurnSeconds(e.target.value === '30' ? 30 : 45)}>
+        <option value="45">{t('duels.seconds45')}</option><option value="30">{t('duels.seconds30')}</option>
       </select></label>
-      <p>{publicLobby ? 'Your room stays open for up to 15 minutes. The first player to join becomes your opponent.' : 'Your friend has 15 minutes to join. Once you are both in the room, you can choose your Creatures.'}</p>
-      <p className="text-sm text-slate-300">Once both teams are ready, spectators can watch the board. Each player’s hand stays hidden.</p>
+      <p>{publicLobby ? t('duels.roomOpenPublic') : t('duels.roomOpenPrivate')}</p>
+      <p className="text-sm text-slate-300">{t('duels.spectatorNote')}</p>
       <ArenaButton loading={busy} disabled={loading || Boolean(activeRoom)} onClick={() => void enter()}>
-        {publicLobby ? (player ? 'Create public duel' : 'Sign in to create a public duel') : (player ? 'Create duel' : 'Sign in to create a duel')}
+        {publicLobby ? (player ? t('duels.createPublicButton') : t('duels.signInCreatePublic')) : (player ? t('duels.createDuelButton') : t('duels.signInCreateDuel'))}
       </ArenaButton>
     </Panel>
     {!publicLobby && !invitation && joinForm}

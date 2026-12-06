@@ -28,34 +28,33 @@ export default function WagerLobby({hardcore = false}: {hardcore?: boolean}) {
   return (
     <PageShell contentClassName="max-w-3xl space-y-6">
       <Link className="text-cyan-200" to="/">
-        ← Modos de jogo
+        {t('wager.back')}
       </Link>
-      <h1 className="text-4xl font-bold">{hardcore ? 'Hardcore' : 'Duelos com aposta'}</h1>
-      {hardcore ? <p>Escolhe três criaturas NFT da tua carteira. Se perderes, uma das três é sorteada e entregue ao vencedor. Cada turno dura 45 segundos. Tens uma janela de 60 segundos para regressar e jogar antes de uma derrota por inatividade. Uma falha do servidor suspende a partida.</p> : <>
+      <h1 className="text-4xl font-bold">{hardcore ? t('wager.titleHardcore') : t('nav.wagers')}</h1>
+      {hardcore ? <p>{t('wager.hardcoreIntro')}</p> : <>
       <p>
-        Cada carteira oferece cinco criaturas de toda a coleção elegível. Escolhe três. O vencedor recebe os dois depósitos GEM e uma carta utilizada pelo derrotado.
+        {t('wager.intro1')}
       </p>
       <p>
-        A aposta não altera o Elo nem os prémios da liga. Precisas de cinco criaturas diferentes. Perder a
-        última cópia de uma carta pode impedir outro duelo, mas a liga gratuita continua acessível.
+        {t('wager.intro2')}
       </p>
       </>}
-      {hardcore && !HARDCORE_CONFIGURED && <p role="status">A abertura das salas Hardcore aguarda a ativação do contrato de cartas.</p>}
+      {hardcore && !HARDCORE_CONFIGURED && <p role="status">{t('wager.awaitingContract')}</p>}
       {!polygonWallet ? (
         <ArenaButton onClick={() => void connectPolygonWallet().catch((e) => setError(competitiveErrorCode(e)))}>
-          Associar carteira Polygon
+          {t('wager.linkWallet')}
         </ArenaButton>
       ) : null}
       <Panel className="space-y-4 p-6">
-        <h2 className="text-xl font-bold">Criar uma sala</h2>
+        <h2 className="text-xl font-bold">{t('wager.createRoom')}</h2>
         {!hardcore && <label className="block">
-            Aposta de cada jogador em GEM
+            {t('wager.stakeLabel')}
             <Input
               className="mt-2"
               inputMode="numeric"
               value={stake}
               onChange={(e) => setStake(e.target.value.replace(/\D/g, ''))}
-              placeholder="Montante inteiro"
+              placeholder={t('wager.stakePlaceholder')}
             />
         </label>}
         <ArenaButton
@@ -63,13 +62,13 @@ export default function WagerLobby({hardcore = false}: {hardcore?: boolean}) {
           disabled={!polygonWallet || (hardcore ? !HARDCORE_CONFIGURED : !stake)}
           onClick={() => void act(false)}
         >
-          Criar convite
+          {t('wager.createInvite')}
         </ArenaButton>
       </Panel>
       <Panel className="space-y-4 p-6">
-        <h2 className="text-xl font-bold">Entrar por convite</h2>
+        <h2 className="text-xl font-bold">{t('wager.joinRoom')}</h2>
         <label className="block">
-          Código da sala
+          {t('wager.roomCode')}
           <Input className="mt-2" value={room} onChange={(e) => setRoom(e.target.value)} />
         </label>
         <ArenaButton
@@ -77,7 +76,7 @@ export default function WagerLobby({hardcore = false}: {hardcore?: boolean}) {
           disabled={!room || !polygonWallet || (hardcore && !HARDCORE_CONFIGURED)}
           onClick={() => void act(true)}
         >
-          Entrar na sala
+          {t('wager.enterRoom')}
         </ArenaButton>
       </Panel>
       {error ? (
