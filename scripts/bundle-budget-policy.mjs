@@ -23,7 +23,13 @@ export const bundleBudgets = {
   // short UI labels (measured 1.6–1.8 KiB per extraction leg in 29/30a) and Phase 4 adds
   // cardNames/cardText catalogs, so 150 KiB covers the plan with headroom instead of
   // per-leg churn. Re-measure and tighten at Phase 5.
-  initialJavaScriptGzipBytes: 150 * 1024,
+  // Phase 3 step 32c raised 150 → 155 KiB: measured 151.40 KiB after extracting the five
+  // large competitive-tree pages (WaitingScreen, GameInitializing, CompetitiveMatch,
+  // NFTSelectionSimplified, LeagueAdmin; the LeagueAdmin operational console alone adds
+  // ~60 keys). Remaining growth: GameScreen's remaining literals, step 33 smoke test, and
+  // the Phase 4 cardNames/cardText catalogs, so 155 KiB covers the plan with headroom.
+  // Re-measure and tighten at Phase 5.
+  initialJavaScriptGzipBytes: 155 * 1024,
   largestJavaScriptChunkGzipBytes: 80 * 1024,
   // Raised from 20 KiB for the Phase 1 language selector. The shared `LanguageMenu`
   // (cog-wheel dialog + NavBar dropdown) and its radio/select styles are legitimately
