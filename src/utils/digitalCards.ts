@@ -1,6 +1,7 @@
 import { FIRE_MAX_WISDOM_REQUIREMENT } from '@mythicalb/wisdom-duel-engine/catalog';
 import type { TFunction } from 'i18next';
 import { i18n } from '../i18n/i18n.js';
+import { localizeCardText } from '../i18n/engineText.js';
 import { getDisplayCardById, type DisplayCard } from './cardCatalog.js';
 import type { Knowledge } from '../game/types.js';
 
@@ -48,7 +49,11 @@ export function getCardPresentation(card: DisplayCard, rotation = card.rotation 
   const definition = getDisplayCardById(card.id) ?? card;
   const subtypeKey = isKnowledgeCard(definition) ? (definition.type === 'ally' ? 'cards.ally' : 'cards.spell') : 'cards.creature';
   const element = definition.element || 'neutral';
-  const description = isKnowledgeCard(definition) ? definition.effect : definition.passiveAbility;
+  const description = localizeCardText(
+    t,
+    definition.id,
+    isKnowledgeCard(definition) ? definition.effect : definition.passiveAbility,
+  );
   const typeLabel = t('cards.typeLabel', { element: t(`cards.element.${element as 'water' | 'earth' | 'air' | 'fire' | 'neutral'}`), subtype: t(subtypeKey) });
   const valueLabel = knowledge ? t('cards.requiresWisdom', { value }) : t('cards.wisdom', { value });
   return {

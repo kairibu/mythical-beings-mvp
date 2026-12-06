@@ -1,5 +1,6 @@
 import { getCardPresentation } from '../../utils/digitalCards.js';
 import { cardAnchor } from '../../game/presentation.js';
+import { localizeCardName } from '../../i18n/engineText.js';
 import { BookOpen, Library } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { HUMAN_ID, validateTrainingAction, type TrainingAction, type TrainingSession } from '../../game/trainingSession.js';
@@ -22,7 +23,7 @@ export function DuelTrays({ playerId, hand, market, deckCount, selectedId, tab, 
     return <article key={card.instanceId} className={`wd-tray-card ${marketRow ? 'wd-market-row' : ''} ${selectedId === card.instanceId ? 'is-selected' : ''} ${action?.highlighted ? 'is-highlighted' : ''}`}>
       <TrainingCard motionAnchor={cardAnchor('', card)} card={card} selected={selectedId === card.instanceId} playFace={direct} onInspect={onInspect}
         action={direct ? action : undefined} marketRow={marketRow} />
-      {!direct && <><span className="wd-tray-name">{card.name}</span><span className="wd-card-stat">{getCardPresentation(card, undefined, t).typeLabel}</span>
+      {!direct && <><span className="wd-tray-name">{localizeCardName(t, card.id, card.name)}</span><span className="wd-card-stat">{getCardPresentation(card, undefined, t).typeLabel}</span>
       {action && <button className={`wd-card-action ${action.glowing ? 'wd-guide-glow' : ''}`} type="button" aria-disabled={!action.valid} aria-pressed={action.pressed} aria-label={action.label} data-guide-target={action.guideTarget} onClick={action.onActivate}>{inMarket ? t('tray.draw') : selectedId === card.instanceId ? t('tray.selected') : t('tray.select')}</button>}</>}
     </article>;
   };
@@ -64,7 +65,7 @@ export default function TrainingTrays({ session, tab, setTab, onAction, onSelect
       const highlighted = (market && guide === 'draw' && card.id === 'aerial1') || (!market && guide === 'summon' && card.id === 'aerial1');
       const guideTarget = highlighted ? market ? 'market' : 'hand' : undefined;
       return {
-        label: market ? t('tray.drawName', { name: card.name }) : t('tray.selectName', { name: card.name }),
+        label: market ? t('tray.drawName', { name: localizeCardName(t, card.id, card.name) }) : t('tray.selectName', { name: localizeCardName(t, card.id, card.name) }),
         onActivate: () => { if (market) onAction(action); else if (validation.isValid) onSelect(card.instanceId!); },
         valid: validation.isValid,
         highlighted,

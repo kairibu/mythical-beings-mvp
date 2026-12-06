@@ -264,6 +264,91 @@ const es = {
     rotationAria: 'Rotación {{degrees}} grados, paso {{step}} de {{total}}',
     finalRotation: ', rotación final',
   },
+  /**
+   * Nombres de cartas propiedad del motor, codificados por los IDs del
+   * `@mythicalb/wisdom-duel-engine/catalog` (plan-il8n.md fase 4; véase
+   * `src/i18n/engineText.ts` y `scripts/i18n-list-card-ids.mjs`).
+   */
+  cardNames: {
+    adaro: 'Adaro',
+    caapora: 'Caapora',
+    dudugera: 'Dudugera',
+    inkanyamba: 'Inkanyamba',
+    japinunus: 'Japinunus',
+    kappa: 'Kappa',
+    kyzy: 'Kyzy',
+    lisovik: 'Lisovik',
+    pele: 'Pele',
+    tarasca: 'Tarasca',
+    trempulcahue: 'Trempulcahue',
+    lafaic: 'Lafaic',
+    tsenehale: 'Tsenehale',
+    tulpar: 'Tulpar',
+    'zhar-ptitsa': 'Zhar Ptitsa',
+    aerial1: 'Lepidoptera',
+    aerial2: 'Cielo azul',
+    aerial3: 'Búho',
+    aerial4: 'Chiropter',
+    aerial5: 'Migración',
+    aquatic1: 'Tsunami',
+    aquatic2: 'Asteroide',
+    aquatic3: 'Huracán',
+    aquatic4: 'Delphinidae',
+    aquatic5: 'Galapago',
+    terrestrial1: 'Ursus',
+    terrestrial2: 'Serpiente',
+    terrestrial3: 'Terremoto',
+    terrestrial4: 'Fuego',
+    terrestrial5: 'Lupus',
+  },
+  /** Texto de reglas propiedad del motor: habilidad pasiva o efecto de la carta, codificado como `cardNames`. */
+  cardText: {
+    adaro: 'Cuando juegues una carta de Conocimiento de Agua sobre Adaro, roba la primera carta del Mercado sin gastar una acción.',
+    caapora: 'Al comienzo de tu turno, si tu oponente tiene más cartas en la mano que tú, le infliges 1 punto de daño.',
+    dudugera: 'Jugar una carta de Conocimiento sobre Dudugera no gasta una acción.',
+    inkanyamba: 'Cuando robes una carta de Conocimiento de Agua, puedes descartar una carta del Mercado.',
+    japinunus: 'Cuando juegues una carta de Conocimiento de Aire, ganas 1 punto de Poder.',
+    kappa: 'Jugar una carta de Conocimiento de Agua sobre cualquiera de tus Criaturas no gasta una acción.',
+    kyzy: 'Cada vez que cualquiera de los jugadores juegue una carta de Conocimiento de Tierra, tu oponente descarta una carta.',
+    lisovik: 'Cuando una de tus cartas de Conocimiento de Tierra salga del juego, infliges 1 punto de daño a tu oponente.',
+    pele: 'Cuando juegues una carta de Conocimiento de Tierra, descarta una carta de Conocimiento rival en juego con un requisito de Sabiduría menor.',
+    tarasca: 'Cuando tu oponente juegue una carta de Conocimiento de Tierra, le infliges 1 punto de daño.',
+    trempulcahue: 'Mientras tengas Defensa, ganas 1 punto de Defensa adicional.',
+    lafaic: 'Cuando juegues una carta de Conocimiento de Agua sobre Lafaic, elige una de tus otras cartas de Conocimiento en juego y hazla rotar un paso.',
+    tsenehale: 'Cuando cualquier carta de Conocimiento de Aire salga del juego, ganas 1 punto de Poder.',
+    tulpar: 'Cuando juegues una carta de Conocimiento de Aire, puedes rotar una de tus Criaturas sin gastar una acción.',
+    'zhar-ptitsa': 'El daño infligido por una carta de Conocimiento de Aire sobre Zhar Ptitsa ignora la Defensa.',
+    aerial1: 'Al jugarla, ganas 1 punto de Poder.',
+    aerial2: 'Durante tu Fase de Conocimiento, ganas el Poder indicado para esta rotación.',
+    aerial3: 'Mientras esté en juego, tus Criaturas tienen +1 de Sabiduría.',
+    aerial4: 'Cada vez que Chiropter inflige daño, ganas esa cantidad de Poder.',
+    aerial5: 'Durante tu Fase de Conocimiento, rota hacia atrás un paso cada Criatura rival, si es posible.',
+    aquatic1: 'Durante tu Fase de Conocimiento, rota un paso una de tus otras cartas de Conocimiento.',
+    aquatic2: 'Mientras esté en juego, ganas 1 punto de Defensa si la Criatura frente a Asteroide no tiene carta de Conocimiento.',
+    aquatic3: 'Mientras esté en juego, tu oponente no puede jugar cartas de Conocimiento sobre la Criatura frente a Huracán.',
+    aquatic4: 'Al jugarla, roba una carta del Mercado sin gastar una acción.',
+    aquatic5: 'En la rotación final, ganas una acción extra en tu próximo turno.',
+    terrestrial1: 'Cuando Ursus inflige daño, infliges 1 daño adicional si la Criatura frente a Ursus no tiene carta de Conocimiento.',
+    terrestrial2: 'Al jugarla, mira la mano de tu oponente y elige una carta para que la descarte.',
+    terrestrial3: 'Durante tu Fase de Conocimiento, infliges un daño igual a la Sabiduría de la Criatura que sostenga Terremoto.',
+    terrestrial4: 'Durante tu Fase de Conocimiento, descarta cada carta de Conocimiento rival en juego que requiera 2 de Sabiduría o menos.',
+    terrestrial5: 'En la rotación final, descarta una carta de Conocimiento rival en juego y gana una acción extra en tu próximo turno.',
+  },
+  /**
+   * Traducciones de compatibilidad para las plantillas de aviso de efecto pendiente del motor
+   * (véase `src/i18n/engineText.ts`). Los avisos desconocidos o modificados permanecen en inglés.
+   */
+  engine: {
+    pending: {
+      pele: 'Pele: elige una carta de Conocimiento rival con un requisito de Sabiduría menor que {{name}}.',
+      tulpar: 'Tulpar: elige una de tus Criaturas para rotarla.',
+      lafaic: 'Lafaic: elige otra carta de Conocimiento para rotarla.',
+      inkanyamba: 'Inkanyamba: puedes descartar una carta del Mercado.',
+      handLimit: 'Elige una carta para descartar hasta que tu mano tenga 5 cartas.',
+      opponentHandDiscard: '{{name}}: elige una carta de la mano del oponente para descartar.',
+      marketDraw: '{{name}}: elige una carta del Mercado para robar.',
+    },
+  },
   /** Tablero de duelo compartido (`DuelBoard` en `TrainingBoard.tsx`), usado por los árboles de entrenamiento y competitivo. */
   board: {
     ariaLabel: 'Tablero de duelo',
@@ -720,6 +805,7 @@ const es = {
     },
     pending: {
       aria: 'Resolver el efecto de la carta',
+      discardChoiceAria: 'Descartar {{name}}',
       skip: 'Omitir efecto',
     },
     resign: {

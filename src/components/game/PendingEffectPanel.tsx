@@ -7,6 +7,7 @@ import { ArenaButton, Panel, StatusBadge } from '../ui/index.js';
 import { cn } from '../ui/cn.js';
 import CardFaceByImage from '../CardFaceByImage.js';
 import { getPendingEffectCard } from '../../utils/pendingEffectCard.js';
+import { localizeCardName, localizeCardReference, localizePendingPrompt } from '../../i18n/engineText.js';
 
 type PendingEffectPanelProps = {
   gameState: GameState;
@@ -14,10 +15,12 @@ type PendingEffectPanelProps = {
   onResolve: (resolution: PendingEffectResolution) => void;
 };
 
-const choiceSubtitle = (choice: PendingEffectChoice, t: TFunction): string => {
+const choiceSubtitle = (choice: PendingEffectChoice, gameState: GameState, t: TFunction): string => {
   switch (choice.kind) {
-    case 'knowledge':
-      return t('table.pendingKnowledgeOn', { creature: choice.creatureId });
+    case 'knowledge': {
+      const creature = gameState.players[choice.playerIndex]?.creatures.find(card => card.id === choice.creatureId);
+      return t('table.pendingKnowledgeOn', { creature: localizeCardName(t, choice.creatureId, creature?.name ?? choice.creatureId) });
+    }
     case 'creature':
       return t('cards.creature');
     case 'hand':
@@ -50,9 +53,11 @@ const PendingEffectPanel: React.FC<PendingEffectPanelProps> = ({ gameState, curr
               {t('table.cardEffect')}
             </StatusBadge>
             <h2 className="mt-3 font-display text-2xl text-slate-50">
-              {pending.sourceKnowledgeName || t('table.resolveEffect')}
+              {(pending.sourceKnowledgeName
+                ? localizeCardReference(t, pending.sourceKnowledgeName)
+                : '') || t('table.resolveEffect')}
             </h2>
-            <p className="mt-1 text-sm text-slate-300">{pending.prompt}</p>
+            <p className="mt-1 text-sm text-slate-300">{localizePendingPrompt(t, pending)}</p>
           </div>
           {!isResolver && (
             <StatusBadge tone="blue">{t('table.waitingOpponent')}</StatusBadge>
@@ -62,7 +67,10 @@ const PendingEffectPanel: React.FC<PendingEffectPanelProps> = ({ gameState, curr
         {isResolver ? (
           <>
             <div className="mt-5 grid max-h-[52vh] grid-cols-2 gap-3 overflow-y-auto pr-1 sm:grid-cols-3 md:grid-cols-4">
-              {pending.choices.map(choice => (
+              {pending.choices.map(choice => {
+                const choiceCard = getPendingEffectCard(gameState, choice);
+                const choiceLabel = choiceCard ? localizeCardName(t, choiceCard.id, choice.label) : choice.label;
+                return (
                 <button
                   key={choiceKey(choice)}
                   type="button"
@@ -74,17 +82,18 @@ const PendingEffectPanel: React.FC<PendingEffectPanelProps> = ({ gameState, curr
                 >
                   <div className="aspect-[921/1217] overflow-hidden rounded-lg border border-white/10 bg-slate-950/80">
                     {choice.image ? (
-                      <CardFaceByImage src={choice.image} alt={choice.label} card={getPendingEffectCard(gameState, choice)} className="h-full w-full" />
+                      <CardFaceByImage src={choice.image} alt={choiceLabel} card={choiceCard} className="h-full w-full" />
                     ) : (
                       <div className="grid h-full place-items-center text-xs uppercase tracking-normal text-slate-500">
                         {choice.kind}
                       </div>
                     )}
                   </div>
-                  <p className="mt-2 truncate text-sm font-bold text-slate-100">{choice.label}</p>
-                  <p className="truncate text-[11px] uppercase tracking-normal text-slate-500">{choiceSubtitle(choice, t)}</p>
+                  <p className="mt-2 truncate text-sm font-bold text-slate-100">{choiceLabel}</p>
+                  <p className="truncate text-[11px] uppercase tracking-normal text-slate-500">{choiceSubtitle(choice, gameState, t)}</p>
                 </button>
-              ))}
+                );
+              })}
             </div>
 
             <div className="mt-5 flex justify-end gap-3">

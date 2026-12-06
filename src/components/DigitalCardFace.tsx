@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import CardArtwork from './CardArtwork.js';
 import ElementIcon from './ElementIcon.js';
 import { getCardArtClass, getCardPresentation, type CycleKind, type DisplayCard } from '../utils/digitalCards.js';
+import { localizeCardName } from '../i18n/engineText.js';
 import '../digital-cards.css';
 
 const cycleIcons: Record<CycleKind, LucideIcon> = { wisdom: Sparkles, damage: Swords, defense: Shield, power: Heart, rotate: RotateCw, reverse: RotateCcw, block: Ban, limit: Ban, effect: Sparkles };
@@ -32,11 +33,11 @@ export default function DigitalCardFace({ card, rotation = card.rotation ?? 0, v
         {detail && <span className="dc-value" aria-label={view.valueLabel}>
           <strong data-motion-wisdom={view.knowledge ? undefined : ''}>{view.value}</strong><span>{view.knowledge ? t('table.wisReq') : t('table.wisdomHeader')}</span>
         </span>}
-        <span className="dc-name-block"><span className="dc-name">{card.name}</span><span className="dc-type">{view.typeLabel}</span></span>
+        <span className="dc-name-block"><span className="dc-name">{localizeCardName(t, card.id, card.name)}</span><span className="dc-type">{view.typeLabel}</span></span>
         {(detail || view.knowledge) && <span className="dc-element" aria-label={t(`cards.element.${card.element as 'water' | 'earth' | 'air' | 'fire' | 'neutral'}`)}><ElementIcon element={card.element} aria-hidden="true" /></span>}
       </span>
       <span className={`dc-art-window ${getCardArtClass(card)}`}>
-        <CardArtwork src={card.image} alt={card.name} className="dc-art-source" loading={imageLoading} sizes={sizes ?? (detail ? '500px' : '(max-width: 767px) 180px, 300px')} />
+        <CardArtwork src={card.image} alt={localizeCardName(t, card.id, card.name)} className="dc-art-source" loading={imageLoading} sizes={sizes ?? (detail ? '500px' : '(max-width: 767px) 180px, 300px')} />
         <span className="dc-art-corner" aria-hidden="true" /><span className="dc-art-corner dc-art-corner-right" aria-hidden="true" />
       </span>
       {detail && <span className="dc-rules">

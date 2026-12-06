@@ -23,6 +23,7 @@ import TrainingDialog from '../training/TrainingDialog.js';
 import PlayCardFace from '../training/PlayCardFace.js';
 import { DuelTrays, type TrayTab } from '../training/TrainingTrays.js';
 import { getCardPresentation } from '../../utils/digitalCards.js';
+import { localizeCardName, localizeCardReference, localizePendingPrompt } from '../../i18n/engineText.js';
 function LiveHeader({ projection, onRules, children }: { projection: ArenaProjection; onRules: () => void; children: ReactNode }) {
   const { t } = useTranslation();
   const remaining = useMatchClock(projection);
@@ -131,14 +132,14 @@ export default function ChallengeArena({ projection, playerId, lobbyPath, casual
           player: <PowerMedallion owner={seat} side="player" label={observer ? t('tray.playerN', { index: 1 }) : t('game.your')} power={mine.power} actions={myTurn && !outcome ? lights : undefined} />,
           opponent: <PowerMedallion owner={rival.id} side="opponent" label={observer ? t('tray.playerN', { index: 2 }) : t('competitive.opponentSeat')} power={rival.power} handSize={rival.hand.count} actions={!myTurn && !outcome ? lights : undefined} />,
           turn: <TurnCallout turn={projection.turn} playerId={choosing ?? projection.currentPlayerId} label={turnLabel} complete={!!outcome}
-            prompt={projection.clock.reconnectFor ? (projection.clock.reconnectFor === seat ? t('competitive.prompt.reconnectYou') : t('competitive.prompt.reconnectOpponent')) : pending?.prompt || (choosing !== projection.currentPlayerId && !pregame && !outcome ? t('competitive.prompt.waitingResponse') : '')} />,
+            prompt={projection.clock.reconnectFor ? (projection.clock.reconnectFor === seat ? t('competitive.prompt.reconnectYou') : t('competitive.prompt.reconnectOpponent')) : (pending ? localizePendingPrompt(t, pending) : '') || (choosing !== projection.currentPlayerId && !pregame && !outcome ? t('competitive.prompt.waitingResponse') : '')} />,
         }}
         creatureAction={observer ? undefined : (creature, knowledge) => {
           const handInstanceId = selected?.instanceId;
           const valid = canSpend && (Boolean(handInstanceId) || (creature.rotation ?? 0) < 270);
           return {
             playing: Boolean(handInstanceId),
-            label: selected ? t('board.playOn', { card: selected.name, creature: creature.name }) : t('board.rotateName', { creature: creature.name }),
+            label: selected ? t('board.playOn', { card: localizeCardName(t, selected.id, selected.name), creature: localizeCardName(t, creature.id, creature.name) }) : t('board.rotateName', { creature: localizeCardName(t, creature.id, creature.name) }),
             replacement: selected ? knowledge?.name : undefined,
             highlighted: valid && Boolean(selected),
             valid,
@@ -150,8 +151,8 @@ export default function ChallengeArena({ projection, playerId, lobbyPath, casual
           };
         }}
         knowledgeAction={observer ? undefined : (creature, card) => ({
-          label: t('competitive.rotateKnowledgeName', { name: card.name }),
-          reason: t('competitive.rotateKnowledgeName', { name: card.name }),
+          label: t('competitive.rotateKnowledgeName', { name: localizeCardName(t, card.id, card.name) }),
+          reason: t('competitive.rotateKnowledgeName', { name: localizeCardName(t, card.id, card.name) }),
           valid: canSpend && Boolean(card.instanceId),
           onActivate: () => {
             if (canSpend && card.instanceId) void play({ type: 'rotate_knowledge', creatureId: creature.id, fieldInstanceId: card.instanceId });
@@ -160,7 +161,7 @@ export default function ChallengeArena({ projection, playerId, lobbyPath, casual
       <DuelTrays playerId={seat} hiddenHands={observer ? [mine.hand.count, rival.hand.count] : undefined} marketList hand={hand} market={projection.market} deckCount={projection.deckCount} tab={tab}
         setTab={setTab} selectedId={selected?.instanceId ?? null} direct={direct} onInspect={setInspection}
         cardAction={observer ? undefined : (card, inMarket) => ({
-          label: t(inMarket ? 'tray.drawName' : 'tray.selectName', { name: card.name }),
+          label: t(inMarket ? 'tray.drawName' : 'tray.selectName', { name: localizeCardName(t, card.id, card.name) }),
           valid: canSpend && Boolean(card.instanceId),
           pressed: inMarket ? undefined : card.instanceId === selectedId,
           onActivate: () => {
@@ -205,17 +206,17 @@ export default function ChallengeArena({ projection, playerId, lobbyPath, casual
     </TrainingDialog> : null}
 
     {hasPendingDialog && pending ? <section className="wd-live-choice" aria-label={t('competitive.pending.aria')}>
-      <p>{pending.prompt}</p>
+      <p>{localizePendingPrompt(t, pending)}</p>
       <DuelTargetChoices view={projection} board={root} className="wd-effect-choices">{pending.choices.map((choice, index) => {
         const handDiscard = pending.type === 'chooseOpponentHandDiscard' && choice.kind === 'hand';
         return <button type="button" key={choice.key} data-choice-index={index} className="wd-effect-choice"
-          aria-label={handDiscard ? `Discard ${choice.label}` : undefined}
+          aria-label={handDiscard ? t('competitive.pending.discardChoiceAria', { name: localizeCardReference(t, choice.label) }) : undefined}
           disabled={!canDecide} onClick={() => void play({ type: 'resolve_pending_effect', effectId: pending.id, choiceKey: choice.key })}>
           {handDiscard && <span className="wd-discard-option-art" aria-hidden="true">
             {choice.image ? <CardFaceByImage src={choice.image} alt="" />
               : <img src="/images/spells/back-360.webp" alt="" />}
           </span>}
-          {choice.label}
+          {localizeCardReference(t, choice.label)}
         </button>;
       })}</DuelTargetChoices>
       {pending.optional ? <button type="button" className="wd-button" disabled={!canDecide} onClick={() => void play({ type: 'resolve_pending_effect', effectId: pending.id, skip: true })}>{t('competitive.pending.skip')}</button> : null}
@@ -232,7 +233,7 @@ export default function ChallengeArena({ projection, playerId, lobbyPath, casual
     {!hasPendingDialog && !hasResultDialog && dialog === 'discard' ? <TrainingDialog title={t('competitive.discard.title')} onClose={() => setDialog(null)}>
       <p>{projection.discardPile.length ? t('competitive.discard.hasCards') : t('competitive.discard.empty')}</p>
       <div className="wd-discard-grid">{[...projection.discardPile].reverse().map(card => <button type="button" key={card.instanceId} className="wd-discard-card"
-        aria-label={t('competitive.discard.inspectAria', { name: card.name })} onClick={() => { setDialog(null); setInspection(card); }}><PlayCardFace card={card} /><span>{card.name}</span></button>)}</div>
+        aria-label={t('competitive.discard.inspectAria', { name: localizeCardName(t, card.id, card.name) })} onClick={() => { setDialog(null); setInspection(card); }}><PlayCardFace card={card} /><span>{localizeCardName(t, card.id, card.name)}</span></button>)}</div>
     </TrainingDialog> : null}
 
     {!hasPendingDialog && !hasResultDialog && dialog === 'history' ? <TrainingDialog title={t('table.gameHistory')} onClose={() => setDialog(null)}>

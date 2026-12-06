@@ -7,6 +7,7 @@ import { Creature, Knowledge } from '../game/types.js';
 import { cn } from './ui/cn.js';
 import CardDetailOverlay from './CardDetailOverlay.js';
 import { getCardPresentation } from '../utils/digitalCards.js';
+import { localizeCardName } from '../i18n/engineText.js';
 import DigitalCardFace from './DigitalCardFace.js';
 import '../digital-cards-compact.css';
 
@@ -73,7 +74,7 @@ const Card: React.FC<CardProps> = ({
   };
 
   const effectiveAriaLabel = ariaLabel || [
-    showBack ? t('motion.hiddenCard') : card.name,
+    showBack ? t('motion.hiddenCard') : localizeCardName(t, card.id, card.name),
     getCardTypeLabel(),
     isCardSelected ? t('table.ariaSelected') : null,
   ].filter(Boolean).join(', ');
@@ -211,7 +212,7 @@ const Card: React.FC<CardProps> = ({
         )}
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeaveOriginalCard}
-        title={showBack ? t('motion.hiddenCard') : card.name}
+        title={showBack ? t('motion.hiddenCard') : localizeCardName(t, card.id, card.name)}
       >
         <button
           type="button"
@@ -255,7 +256,7 @@ const Card: React.FC<CardProps> = ({
               event.stopPropagation();
               handleInspect();
             }}
-            aria-label={t('cards.inspect', { name: card.name })}
+            aria-label={t('cards.inspect', { name: localizeCardName(t, card.id, card.name) })}
           >
             <Info className="h-3.5 w-3.5" aria-hidden />
           </button>

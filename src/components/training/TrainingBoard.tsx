@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cardAnchor } from '../../game/presentation.js';
+import { localizeCardName } from '../../i18n/engineText.js';
 import { BookOpen, RotateCw } from 'lucide-react';
 import ElementIcon from '../ElementIcon.js';
 import { getCreatureWisdom } from '../../game/utils.js';
@@ -95,11 +96,13 @@ export default function TrainingBoard({ session, onAction, onInspect, hud, direc
     creatureAction={(creature, knowledge) => {
       const action: TrainingAction = selected ? { type: 'SUMMON_KNOWLEDGE', payload: { playerId: HUMAN_ID, creatureId: creature.id, knowledgeId: selected.id, instanceId: selected.instanceId! } } : { type: 'ROTATE_CREATURE', payload: { playerId: HUMAN_ID, creatureId: creature.id } };
       const validation = validateTrainingAction(session, action);
-      const replacement = selected ? knowledge?.name : undefined;
+      const replacement = selected ? (knowledge ? localizeCardName(t, knowledge.id, knowledge.name) : undefined) : undefined;
       const guideTarget = creature.id === 'tarasca' ? 'creature' : undefined;
+      const cardLabel = selected ? localizeCardName(t, selected.id, selected.name) : '';
+      const creatureLabel = localizeCardName(t, creature.id, creature.name);
       return {
         playing: Boolean(selected),
-        label: selected ? (replacement ? t('board.playOnReplacing', { card: selected.name, creature: creature.name, replacement }) : t('board.playOn', { card: selected.name, creature: creature.name })) : t('board.rotateName', { creature: creature.name }),
+        label: selected ? (replacement ? t('board.playOnReplacing', { card: cardLabel, creature: creatureLabel, replacement }) : t('board.playOn', { card: cardLabel, creature: creatureLabel })) : t('board.rotateName', { creature: creatureLabel }),
         onActivate: () => onAction(action),
         valid: validation.isValid,
         reason: validation.reason,

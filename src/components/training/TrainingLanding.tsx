@@ -3,6 +3,7 @@ import { ArrowRight, BookOpen, ExternalLink, Swords } from 'lucide-react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import DigitalCardFace from '../DigitalCardFace.js';
+import { localizeCardName } from '../../i18n/engineText.js';
 import { creatures as creatureData } from '@mythicalb/wisdom-duel-engine/catalog';
 import type { Creature } from '../../game/types.js';
 import { BUILD_LABEL } from '../../config/build.js';
@@ -37,8 +38,8 @@ export default function TrainingLanding({ children }: { children: ReactNode }) {
       <div className="wd-hero-gallery" aria-label={t('landing.galleryLabel')}>
         {heroCards.map((card, i) => <figure key={card.id} className={`wd-hero-card wd-hero-card-${i}`}>
           <DigitalCardFace card={card} variant="detail" sizes="(max-width: 767px) 250px, 400px" />
-          {/* `card.name` is engine-owned text (Phase 4 boundary). */}
-          <figcaption>{card.name}</figcaption>
+          {/* `card.name` is engine-owned text, localized through the Phase 4 boundary. */}
+          <figcaption>{localizeCardName(t, card.id, card.name)}</figcaption>
         </figure>)}
       </div>
     </section>
