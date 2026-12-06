@@ -68,7 +68,7 @@ export default function ChallengeArena({ projection, playerId, lobbyPath, casual
   const [tab, setTab] = useState<TrayTab>('market');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [inspection, setInspection] = useState<DisplayCard | null>(null);
-  const [dialog, setDialog] = useState<'history' | 'discard' | 'resign' | 'sound' | 'rules' | null>(null);
+  const [dialog, setDialog] = useState<'history' | 'discard' | 'resign' | 'sound' | 'language' | 'rules' | null>(null);
   const [resultDismissed, setResultDismissed] = useState(false);
   const closeInspection = useCallback(() => setInspection(null), []);
   const direct = useDirectCards();
@@ -114,7 +114,8 @@ export default function ChallengeArena({ projection, playerId, lobbyPath, casual
     header={<LiveHeader projection={projection} onRules={() => setDialog('rules')}>
       {callControls}
       <TrainingSoundControls preferences={audio.preferences} update={audio.update} error={audio.error} play={audio.presentation.play}
-        open={dialog === 'sound' && !inspection} onOpen={() => setDialog('sound')} onClose={() => setDialog(null)} />
+        open={dialog === 'sound' && !inspection} onOpen={() => setDialog('sound')} onClose={() => setDialog(null)}
+        languageOpen={dialog === 'language' && !inspection} onOpenLanguage={() => setDialog('language')} onCloseLanguage={() => setDialog(null)} />
     </LiveHeader>}>
     {!suspended && !outcome && (pregame || countdown === 'Go!') && <div className="wd-start-overlay" role="status"><strong>{projection.clock.waitingForBoards ? 'Waiting for both players' : countdown}</strong></div>}
     <div className="wd-game-layout">
