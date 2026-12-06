@@ -15,6 +15,10 @@ const de = {
     loadingArena: 'Arena wird geladen…',
     skipToContent: 'Zum Hauptinhalt springen',
     playerShort: 'Spieler {{id}}',
+    /** Fallback-Namen ohne Profil in `GameScreen`. */
+    player1: 'Spieler 1',
+    player2: 'Spieler 2',
+    player: 'Spieler',
   },
   dialog: {
     close: 'Dialog schließen',
@@ -1457,6 +1461,19 @@ const de = {
         timedOut: 'Die Spielinitialisierung hat das Zeitlimit überschritten. Bitte lade neu und versuche es erneut.',
       },
     },
+  },
+  /** Phase 3, Rest von Schritt 31: `GameScreen`-Hülle (Lade-/Fehler-Zustände,
+   * Abrechnungs-Banner, Hand-Spalten). Rohe Backend-Fehlermeldungen werden durchgereicht. */
+  gameScreen: {
+    loading: 'Spiel wird geladen …',
+    loadFailed: 'Spielzustand konnte nicht geladen werden.',
+    invalidData: 'Ungültige Spieldaten erhalten.',
+    playerHand: 'Hand von {{name}}',
+    waitingPlayerData: 'Warten auf die Spieldaten …',
+    settlementPending: 'Abrechnung ausstehend',
+    settlementNotice: 'Die GEM-Abrechnung wurde nicht übermittelt. Versuche es aus diesem Browser erneut, um das Treuhandguthaben freizugeben.',
+    settlementRetry: 'Abrechnung wiederholen',
+    settlementFailed: 'GEM-Abrechnung des Wettkampfs fehlgeschlagen.',
   },
   release: {
     pvpDisabled: 'Das Wisdom-Duel-Multiplayer ist deaktiviert, während die Übungsvorschau aktiv ist.',

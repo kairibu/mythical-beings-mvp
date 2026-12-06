@@ -15,6 +15,10 @@ const fr = {
     loadingArena: 'Chargement de l’arène…',
     skipToContent: 'Aller au contenu principal',
     playerShort: 'Joueur {{id}}',
+    /** Noms de repli sans profil dans `GameScreen`. */
+    player1: 'Joueur 1',
+    player2: 'Joueur 2',
+    player: 'Joueur',
   },
   dialog: {
     close: 'Fermer la boîte de dialogue',
@@ -1457,6 +1461,19 @@ const fr = {
         timedOut: 'L’initialisation de la partie a expiré. Actualise et réessaie.',
       },
     },
+  },
+  /** Phase 3, reste de l’étape 31 : coquille `GameScreen` (chargement/erreurs,
+   * bandeau de règlement, libellés des colonnes de main). Les messages d’erreur bruts du serveur passent tels quels. */
+  gameScreen: {
+    loading: 'Chargement de la partie...',
+    loadFailed: 'Échec du chargement de l’état de la partie.',
+    invalidData: 'Données de partie invalides.',
+    playerHand: 'Main de {{name}}',
+    waitingPlayerData: 'En attente des données du joueur...',
+    settlementPending: 'Règlement en attente',
+    settlementNotice: 'Le règlement GEM compétitif n’a pas été soumis. Réessaie depuis ce navigateur pour libérer les fonds sous séquestre.',
+    settlementRetry: 'Réessayer le règlement',
+    settlementFailed: 'Échec du règlement GEM compétitif.',
   },
   release: {
     pvpDisabled: 'Le multijoueur de Wisdom Duel est désactivé tant que l’aperçu d’entraînement est actif.',

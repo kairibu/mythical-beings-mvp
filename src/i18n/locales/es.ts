@@ -15,6 +15,10 @@ const es = {
     loadingArena: 'Cargando la arena…',
     skipToContent: 'Saltar al contenido principal',
     playerShort: 'Jugador {{id}}',
+    /** Nombres de reserva sin perfil en `GameScreen`. */
+    player1: 'Jugador 1',
+    player2: 'Jugador 2',
+    player: 'Jugador',
   },
   dialog: {
     close: 'Cerrar el diálogo',
@@ -1457,6 +1461,19 @@ const es = {
         timedOut: 'La inicialización de la partida agotó el tiempo. Actualiza y vuelve a intentarlo.',
       },
     },
+  },
+  /** Fase 3, resto del paso 31: envoltorio de `GameScreen` (cargas/errores,
+   * banner de liquidación, etiquetas de las columnas de mano). Los errores crudos del servidor se muestran tal cual. */
+  gameScreen: {
+    loading: 'Cargando partida...',
+    loadFailed: 'No se pudo cargar el estado de la partida.',
+    invalidData: 'Datos de partida no válidos.',
+    playerHand: 'Mano de {{name}}',
+    waitingPlayerData: 'Esperando los datos del jugador...',
+    settlementPending: 'Liquidación pendiente',
+    settlementNotice: 'La liquidación de GEM competitiva no se envió. Reinténtalo desde este navegador para liberar los fondos en depósito.',
+    settlementRetry: 'Reintentar liquidación',
+    settlementFailed: 'Fallo en la liquidación de GEM competitiva.',
   },
   release: {
     pvpDisabled: 'El multijugador de Wisdom Duel está desactivado mientras la vista previa de práctica está activa.',
