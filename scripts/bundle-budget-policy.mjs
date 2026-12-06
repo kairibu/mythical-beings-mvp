@@ -6,11 +6,17 @@ export const bundleBudgets = {
   //   ~18.8 KiB (attributable as `vendor-i18n` when the manual chunk split is enabled,
   //   otherwise part of the anonymous `vendor` chunk); the rest is the English catalog
   //   and the bootstrap wiring.
-  // This is an explicit, documented budget increase, not a silent overflow: the ~6 KiB
-  // of headroom above the measurement covers the English source catalog growth of the
-  // remaining extraction phases. Re-measure at Phase 5 and tighten this back toward the
+  // This is an explicit, documented budget increase, not a silent overflow: the headroom
+  // above each measurement covers the English source catalog growth of the remaining
+  // extraction phases. Re-measure at Phase 5 and tighten this back toward the
   // real size instead of leaving headroom permanently loose.
-  initialJavaScriptGzipBytes: 134 * 1024,
+  // Phase 3 step 30a raised 134 → 140 KiB: measured 134.10 KiB after extracting the
+  // training arena surface (BotGame status/dialogs + shared DuelBoard/DuelTrays/
+  // TrainingCard/PlayCardFace strings). Every remaining Phase 3 step (30b lesson prose,
+  // 31 game table, 32 competitive tree) and Phase 4 engine-text map adds English source
+  // strings to the statically bundled en catalog; the measured per-leg growth so far is
+  // ~1.6–1.7 KiB gzip per extraction leg, so ~140 KiB covers the remaining steps.
+  initialJavaScriptGzipBytes: 140 * 1024,
   largestJavaScriptChunkGzipBytes: 80 * 1024,
   // Raised from 20 KiB for the Phase 1 language selector. The shared `LanguageMenu`
   // (cog-wheel dialog + NavBar dropdown) and its radio/select styles are legitimately
