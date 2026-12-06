@@ -114,7 +114,7 @@ export default function CompetitiveReplay() {
           <p>Cards in hand · {player.hand.count}</p>
         </Panel>
       ))}
-      {projection?.events.at(-1)?.cues?.map((cue, i) => <p key={i}>{describeMotion(cue,user?.id)}</p>)}
+      {projection?.events.at(-1)?.cues?.map((cue, i) => <p key={i}>{describeMotion(cue, user?.id, t)}</p>)}
       {frame ? (
         <p>
           Turn {frame.state.turn} · {formatMatchEvent(frame.events[frame.events.length - 1]?.type, t)}

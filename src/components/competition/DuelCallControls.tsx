@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { Phone } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import type { CallView, InvitationCall } from '../../calls/useInvitationCall.js';
 import './duelCall.css';
 
 export default function DuelCallControls({ model, view }: { model: InvitationCall; view: CallView }) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [showVideo, setShowVideo] = useState(true);
   const [needsPlay, setNeedsPlay] = useState(false);
@@ -46,7 +48,7 @@ export default function DuelCallControls({ model, view }: { model: InvitationCal
       <label><input type="checkbox" checked={view.choices.audio} onChange={event => model.choose('audio', event.target.checked)} /> Microphone</label>
       <label><input type="checkbox" checked={view.choices.video} onChange={event => model.choose('video', event.target.checked)} /> Camera</label>
       {view.remoteDevices.video && <label><input type="checkbox" checked={showVideo} onChange={event => setShowVideo(event.target.checked)} /> Show opponent video</label>}
-      {view.notice && <p role="status">{view.notice}</p>}
+      {view.notice && <p role="status">{t(`call.${view.notice}`)}</p>}
       <div className="wd-call-actions">
         {phase === 'idle' && !grant.otherTab && <button type="button" onClick={model.accept}>{publicCall ? (grant.peer ? 'Accept broadcast' : 'Invite to broadcast') : (grant.peer ? 'Accept call' : 'Invite to call')}</button>}
         {phase === 'idle' && grant.peer && !grant.otherTab && <button type="button" onClick={model.decline}>Decline</button>}

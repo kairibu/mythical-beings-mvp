@@ -14,7 +14,7 @@ export default function DuelEffectHistory({ events, viewer }: { events: PublicMa
           {event.cues?.length ? (
             <ul>
               {event.cues.map((cue, i) => (
-                <li key={i}>{describeMotion(cue, viewer)}</li>
+                <li key={i}>{describeMotion(cue, viewer, t)}</li>
               ))}
             </ul>
           ) : null}

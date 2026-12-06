@@ -1,8 +1,9 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { RefreshCw } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth.js';
-import { useGameInitialization } from '../hooks/useGameInitialization.js';
+import { useGameInitialization, type GameInitErrorCode } from '../hooks/useGameInitialization.js';
 import { useGameActions } from '../hooks/useGameActions.js';
 import { useTurnTimer } from '../hooks/useTurnTimer.js'; // Import the timer hook
 import { PlayerState } from '../game/types.js';
@@ -45,10 +46,11 @@ const fallbackProfile = (id: string, label: string): ProfileInfo => ({
 
 const GameScreen: React.FC = () => {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const { user, loading: authLoading } = useAuth();
   const currentPlayerId = user?.id;
   const idLoading = authLoading;
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<GameInitErrorCode | null>(null);
 
   const [gameState, dispatch, gameLoading, gameId] = useGameInitialization(currentPlayerId || null, setError);
 
@@ -256,7 +258,7 @@ const GameScreen: React.FC = () => {
   }
 
   if (error) {
-    return <div className="arena-page flex h-[calc(100vh-var(--navbar-height))] items-center justify-center px-4"><ErrorRecoveryPanel message={error} onBack={() => navigate('/lobby')} backLabel="Back to Lobby" /></div>;
+    return <div className="arena-page flex h-[calc(100vh-var(--navbar-height))] items-center justify-center px-4"><ErrorRecoveryPanel message={t(`gameInit.${error}`)} onBack={() => navigate('/lobby')} backLabel="Back to Lobby" /></div>;
   }
 
   if (!gameState) {
@@ -273,15 +275,15 @@ const GameScreen: React.FC = () => {
   const player2ProfileId = gameState.players[1]?.id || 'player-2';
   const player1Profile = playerProfiles[player1ProfileId] || fallbackProfile(player1ProfileId, 'Player 1');
   const player2Profile = playerProfiles[player2ProfileId] || fallbackProfile(player2ProfileId, 'Player 2');
-  const player1Label = getPlayerDisplayName({ name: player1Profile.display_name || player1Profile.username, fallback: 'Player 1' });
-  const player2Label = getPlayerDisplayName({ name: player2Profile.display_name || player2Profile.username, fallback: 'Player 2' });
+  const player1Label = getPlayerDisplayName({ name: player1Profile.display_name || player1Profile.username, fallback: 'Player 1', t });
+  const player2Label = getPlayerDisplayName({ name: player2Profile.display_name || player2Profile.username, fallback: 'Player 2', t });
   const playerProfileLabel = viewerPlayerIndex === 0 ? player1Label : player2Label;
   const opponentProfileLabel = viewerOpponentIndex === 0 ? player1Label : player2Label;
   const playerLabelsById: Record<string, string> = {
     [player1ProfileId]: player1Label,
     [player2ProfileId]: player2Label,
   };
-  const winnerLabel = gameState.winner ? playerLabelsById[gameState.winner] || getPlayerDisplayName({ id: gameState.winner, fallback: 'Player' }) : null;
+  const winnerLabel = gameState.winner ? playerLabelsById[gameState.winner] || getPlayerDisplayName({ id: gameState.winner, fallback: 'Player', t }) : null;
   const currentActorId = gameState.players[gameState.currentPlayerIndex]?.id;
   const currentActorLabel = currentActorId ? playerLabelsById[currentActorId] || null : null;
   const topBarPlayer1Profile = !isSpectator && playerIndex === 0 ? { ...player1Profile, username: 'You' } : player1Profile;

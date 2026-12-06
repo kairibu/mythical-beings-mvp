@@ -1,4 +1,5 @@
 import type { CueTarget, PresentationCue } from '../game/presentation.js';
+import type { TFunction } from 'i18next';
 import type { MotionStep } from './trainingMotion.js';
 import type { SoundPresentation } from '../audio/trainingAudio.js';
 
@@ -98,8 +99,10 @@ export function playDuelMotion(
   old: Snapshot,
   next: Snapshot,
   steps: MotionStep[],
-  sound?: SoundPresentation,
-  onCaption?: (index: number, preview?: string, targets?: readonly CueTarget[]) => void,
+  sound: SoundPresentation | undefined,
+  onCaption: ((index: number, preview?: string, targets?: readonly CueTarget[]) => void) | undefined,
+  /** Injected from the owning React hook so badge and caption words follow the active language. */
+  t: TFunction,
 ) {
   const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
   const animations = new Set<Animation>();
@@ -346,8 +349,8 @@ export function playDuelMotion(
     const attack = cue.attack ?? amount + blocked;
     const scoring = cue.kind === 'power' && (cue.amount ?? 0) > 0;
     const material = scoring ? 'gain' : cue.label === 'Earthquake' ? 'quake' : 'impact';
-    const quantity = scoring ? `+${amount} Power` : `${attack} damage`;
-    const trigger = cue.triggeredBy ? ` (${cue.triggeredBy.label} ${cue.trigger ?? 'left play'})` : '';
+    const quantity = scoring ? t('motion.powerGain', { amount }) : t('motion.damage', { count: attack });
+    const trigger = cue.triggeredBy ? ` (${cue.triggeredBy.label} ${cue.trigger ?? t('motion.leftPlay')})` : '';
     caption(`${cue.label}${trigger} · ${quantity}`);
     ring(source, scoring ? ink.gain : ink.attack);
     badge(source, scoring ? '✦' : '⚔', cue.label, quantity, scoring ? ink.gain : ink.attack);
@@ -356,13 +359,13 @@ export function playDuelMotion(
     if (surface?.isConnected) void animate(surface, frames(reduced, 'translateY(-4px) scale(1.045)'), time.source);
     await wait(time.source);
     if (stopped) return;
-    const guards = cue.defense ?? (cue.defenders ?? []).map((anchor) => ({ anchor, label: 'Defense' }) as CueTarget);
+    const guards = cue.defense ?? (cue.defenders ?? []).map((anchor) => ({ anchor, label: t('motion.defense') }) as CueTarget);
     const shields = guards.map((g) => find(g.anchor) ?? (g.zone ? find(g.zone) : undefined));
     if (cue.bypass && cue.provider) {
       const provider = find(cue.provider.source);
       ring(provider, ink.special);
-      badge(provider, '✦', cue.provider.label, 'Defense bypassed', ink.special);
-      caption(`${cue.label} · ${quantity} → ${cue.provider.label} bypasses Defense`, [
+      badge(provider, '✦', cue.provider.label, t('motion.defenseBypassed'), ink.special);
+      caption(`${cue.label} · ${quantity} → ${t('motion.bypassesDefense', { label: cue.provider.label })}`, [
         { anchor: cue.provider.source, label: cue.provider.label, zone: cue.provider.source },
       ]);
     }
@@ -371,9 +374,9 @@ export function playDuelMotion(
       await wait(time.travel);
       if (stopped) return;
       sound?.play({ kind: 'block', amount: blocked });
-      const contributions = guards.map((g) => (g.amount === undefined ? g.label : `${g.label} · ${g.amount} Defense`));
+      const contributions = guards.map((g) => (g.amount === undefined ? g.label : `${g.label} · ${t('motion.defenseAmount', { amount: g.amount })}`));
       caption(
-        [`${cue.label} · ${quantity}`, contributions.join(' + '), `${blocked} blocked`].filter(Boolean).join(' → '),
+        [`${cue.label} · ${quantity}`, contributions.join(' + '), t('motion.blocked', { count: blocked })].filter(Boolean).join(' → '),
         guards,
       );
       guards.forEach((g, i) => {
@@ -383,7 +386,7 @@ export function playDuelMotion(
           const p = center(guard);
           mark('shield', p.x, p.y, Math.max(32, Math.min(50, guard.rect.width * 0.45)));
         }
-        badge(shields[i], '⛨', g.label, g.amount === undefined ? 'Defense' : `${g.amount} Defense`, ink.shield);
+        badge(shields[i], '⛨', g.label, g.amount === undefined ? t('motion.defense') : t('motion.defenseAmount', { amount: g.amount }), ink.shield);
       });
       await wait(time.target);
       if (stopped) return;
@@ -398,7 +401,7 @@ export function playDuelMotion(
     if (stopped) return;
     const color = scoring ? ink.gain : amount ? ink.loss : ink.shield;
     const detail = [
-      blocked && amount ? `${blocked} blocked` : cue.bypass ? 'Defense bypassed' : '',
+      blocked && amount ? t('motion.blocked', { count: blocked }) : cue.bypass ? t('motion.defenseBypassed') : '',
       cue.before === undefined || cue.after === undefined
         ? ''
         : `${Math.max(0, cue.before)} → ${Math.max(0, cue.after)}`,
@@ -410,7 +413,7 @@ export function playDuelMotion(
     badge(
       resultAnchor,
       scoring ? '✦' : amount ? '◆' : '⛨',
-      amount ? `${scoring ? '+' : '−'}${amount} Power` : `Blocked ${blocked}`,
+      amount ? (scoring ? t('motion.powerGain', { amount }) : t('motion.powerLoss', { amount })) : t('motion.blockedAll', { count: blocked }),
       detail,
       color,
       true,
@@ -443,21 +446,22 @@ export function playDuelMotion(
     const symbol = action === 'reverse' ? '❧' : action === 'discard' ? '×' : '✦';
     const detail =
       cue.reason ??
-      (
-        {
-          reverse: 'Rotate back',
-          rotate: 'Rotate',
-          choose: 'Choose a target',
-          bonus: '+1 action next turn',
-          available: 'Extra action available',
-          free: 'No action spent',
-          skip: 'Effect skipped',
-          play: 'Played',
-          draw: 'Draw',
-          discard: 'Discard',
-        } as Record<string, string>
-      )[action ?? ''] ??
-      'Effect';
+      t(
+        (
+          {
+            reverse: 'motion.detail.reverse',
+            rotate: 'motion.detail.rotate',
+            choose: 'motion.detail.choose',
+            bonus: 'motion.detail.bonus',
+            available: 'motion.detail.available',
+            free: 'motion.detail.free',
+            skip: 'motion.detail.skip',
+            play: 'motion.detail.play',
+            draw: 'motion.detail.draw',
+            discard: 'motion.detail.discard',
+          } as Record<string, 'motion.detail.reverse' | 'motion.detail.rotate' | 'motion.detail.choose' | 'motion.detail.bonus' | 'motion.detail.available' | 'motion.detail.free' | 'motion.detail.skip' | 'motion.detail.play' | 'motion.detail.draw' | 'motion.detail.discard'>
+        )[action ?? ''] ?? 'motion.detail.effect',
+      );
     const isSimple = time.source === 0;
     const sourceBeat =
       action === 'play' || action === 'draw' ? origin(targets[0] ?? { anchor: cue.source, label: cue.label }) : source;
@@ -487,7 +491,7 @@ export function playDuelMotion(
       );
     const transfers: Promise<void>[] = [];
     const ignited = fire ? located.map(({ anchor }) => kindle(anchor)) : [];
-    const names = targets.map((t) => (t.concealed ? 'Hidden card' : t.label));
+    const names = targets.map((target) => (target.concealed ? t('motion.hiddenCard') : target.label));
     if (!isSimple && targets.length) caption(`${cue.label} · ${detail} → ${names.join(', ')}`, targets);
     if (time.target) {
       located.forEach(({ anchor }, index) => {
@@ -497,26 +501,26 @@ export function playDuelMotion(
       await wait(time.target);
       if (stopped) return;
     }
-    for (const { t, anchor } of located) {
-      const to = t.destination ? destination(t) : anchor;
+    for (const { t: target, anchor } of located) {
+      const to = target.destination ? destination(target) : anchor;
       if (!time.target) ring(action === 'discard' ? anchor : to, color);
       if (action === 'reverse' || action === 'rotate') {
-        const node = held.get(t.anchor) ?? anchor?.element;
+        const node = held.get(target.anchor) ?? anchor?.element;
         if (node?.isConnected)
           void animate(node, frames(reduced, `rotate(${action === 'reverse' ? -12 : 10}deg)`), time.travel);
       } else if (action === 'discard' && !time.target) {
-        badge(anchor, symbol, t.concealed ? 'Hidden card' : t.label, detail, color);
-      } else if (action === 'status' && t.unit !== 'Wisdom') {
-        badge(anchor, '⊘', t.label, detail, color);
+        badge(anchor, symbol, target.concealed ? t('motion.hiddenCard') : target.label, detail, color);
+      } else if (action === 'status' && target.unit !== 'Wisdom') {
+        badge(anchor, '⊘', target.label, detail, color);
       } else if (action === 'choose') {
-        badge(anchor, '◎', t.label, 'Eligible target', color);
+        badge(anchor, '◎', target.label, t('motion.eligibleTarget'), color);
       } else if (action === 'bonus' || action === 'available' || action === 'free') {
-        badge(to, symbol, action === 'available' ? `+${t.amount} action` : t.label, detail, color);
+        badge(to, symbol, action === 'available' ? t('motion.actionAvailable', { count: target.amount ?? 0 }) : target.label, detail, color);
       }
-      if (t.destination) {
-        remove(held.get(t.anchor));
-        held.delete(t.anchor);
-        transfers.push(flight(t, time.travel, fire));
+      if (target.destination) {
+        remove(held.get(target.anchor));
+        held.delete(target.anchor);
+        transfers.push(flight(target, time.travel, fire));
       }
     }
     if (!reduced) ignited.forEach(remove);
@@ -533,17 +537,17 @@ export function playDuelMotion(
     sound?.play({ kind: soundKind, element: cue.element });
     await Promise.all([...transfers, wait(time.travel)]);
     if (stopped) return;
-    for (const { t, anchor } of located) {
-      if (t.unit === 'Wisdom') {
-        showValue(wisdomValue(t), t.after);
-        badge(anchor, symbol, t.label, `Wisdom ${t.before} → ${t.after}`, color);
+    for (const { t: target, anchor } of located) {
+      if (target.unit === 'Wisdom') {
+        showValue(wisdomValue(target), target.after);
+        badge(anchor, symbol, target.label, t('motion.wisdomChange', { before: target.before ?? 0, after: target.after ?? 0 }), color);
       } else if (action === 'rotate' || action === 'reverse') {
-        badge(anchor, symbol, t.label, `${t.before}° → ${t.after}°`, color);
+        badge(anchor, symbol, target.label, `${target.before}° → ${target.after}°`, color);
       }
     }
     if (action === 'discard') {
       const pile = find('discard');
-      badge(pile, '×', 'Discards', targets.map((t) => t.label).join(', '), color, true);
+      badge(pile, '×', t('motion.discards'), targets.map((target) => target.label).join(', '), color, true);
     }
     caption();
     if (time.result) await wait(time.result);
