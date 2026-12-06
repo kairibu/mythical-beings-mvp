@@ -1,16 +1,18 @@
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { ArenaButton, Input, PageShell, Panel } from '../components/ui/index.js';
 import { useAuth } from '../hooks/useAuth.js';
-import { competitive, competitiveError, HARDCORE_CONFIGURED, type WisdomMatchView } from '../services/competitiveService.js';
+import { competitive, competitiveErrorCode, competitiveErrorKey, HARDCORE_CONFIGURED, type CompetitiveErrorCode, type WisdomMatchView } from '../services/competitiveService.js';
 export default function WagerLobby({hardcore = false}: {hardcore?: boolean}) {
+  const { t } = useTranslation();
   const [params] = useSearchParams(),
     navigate = useNavigate(),
     { polygonWallet, connectPolygonWallet } = useAuth();
   const [stake, setStake] = useState(''),
     [room, setRoom] = useState(params.get('join') ?? ''),
     [busy, setBusy] = useState(false),
-    [error, setError] = useState('');
+    [error, setError] = useState<CompetitiveErrorCode | ''>('');
   const act = async (join: boolean) => {
     setBusy(true);
     setError('');
@@ -18,7 +20,7 @@ export default function WagerLobby({hardcore = false}: {hardcore?: boolean}) {
       const match = join ? (hardcore ? await competitive.invoke<WisdomMatchView>('wager', {action:'hardcore_join', matchId:room.trim()}) : await competitive.joinWager(room.trim())) : hardcore ? await competitive.invoke<WisdomMatchView>('wager', {action:'hardcore_create'}) : await competitive.createWager(stake);
       navigate(`/duel/${match.matchId}`);
     } catch (e) {
-      setError(competitiveError(e));
+      setError(competitiveErrorCode(e));
     } finally {
       setBusy(false);
     }
@@ -40,7 +42,7 @@ export default function WagerLobby({hardcore = false}: {hardcore?: boolean}) {
       </>}
       {hardcore && !HARDCORE_CONFIGURED && <p role="status">A abertura das salas Hardcore aguarda a ativação do contrato de cartas.</p>}
       {!polygonWallet ? (
-        <ArenaButton onClick={() => void connectPolygonWallet().catch((e) => setError(competitiveError(e)))}>
+        <ArenaButton onClick={() => void connectPolygonWallet().catch((e) => setError(competitiveErrorCode(e)))}>
           Associar carteira Polygon
         </ArenaButton>
       ) : null}
@@ -80,7 +82,7 @@ export default function WagerLobby({hardcore = false}: {hardcore?: boolean}) {
       </Panel>
       {error ? (
         <p role="alert" className="text-red-200">
-          {error}
+          {t(competitiveErrorKey(error))}
         </p>
       ) : null}
     </PageShell>

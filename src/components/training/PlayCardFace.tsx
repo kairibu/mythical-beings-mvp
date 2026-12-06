@@ -1,4 +1,5 @@
 import { Ban, Heart, RotateCcw, RotateCw, Shield, Sparkles, Swords, type LucideIcon } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import CardArtwork from '../CardArtwork.js';
 import ElementIcon from '../ElementIcon.js';
 import { getCardArtClass, getCardPresentation, type CycleKind, type DisplayCard } from '../../utils/digitalCards.js';
@@ -8,7 +9,8 @@ const effects: Record<CycleKind, LucideIcon> = { wisdom: Sparkles, damage: Sword
 
 /** Small play surface: square artwork, one value per meaning, then rotation. */
 export default function PlayCardFace({ card, rotation = card.rotation ?? 0 }: { card: DisplayCard; rotation?: number }) {
-  const view = getCardPresentation(card, rotation);
+  const { t } = useTranslation();
+  const view = getCardPresentation(card, rotation, t);
   const Effect = effects[view.current.kind];
   return <span className={`dc-frame dc-play dc-${view.knowledge ? 'knowledge' : 'being'}`} data-element={card.element} data-card-id={card.id} data-rotation-step={view.step} data-final={view.final || undefined}>
     <span className={`dc-art-window ${getCardArtClass(card)}`}>

@@ -10,11 +10,14 @@ import DuelInvitation from '../components/competition/DuelInvitation.js';
 import { ArenaButton, PageShell, Panel } from '../components/ui/index.js';
 import { useAuth } from '../hooks/useAuth.js';
 import { useCompetitiveMatch } from '../hooks/useCompetitiveMatch.js';
+import { useTranslation } from 'react-i18next';
 import {
   competitive,
-  competitiveError,
+  competitiveErrorCode,
+  competitiveErrorKey,
   competitiveWalletConfig,
   formatGem,
+  type CompetitiveErrorCode,
   type WisdomMatchView,
 } from '../services/competitiveService.js';
 
@@ -39,9 +42,10 @@ function Preparation({
   serverNow: string;
   refresh: () => Promise<void>;
 }) {
+  const { t } = useTranslation();
   const [selected, setSelected] = useState<string[]>([]),
     [busy, setBusy] = useState(false),
-    [error, setError] = useState(''),
+    [error, setError] = useState<CompetitiveErrorCode | ''>(''),
     [acknowledged, setAcknowledged] = useState(false),
     [txHash, setTxHash] = useState(''),
     [deferredCards, setDeferredCards] = useState<{ cardId: string; amount: string }[] | null>(null),
@@ -68,7 +72,7 @@ function Preparation({
       await operation();
       await refresh();
     } catch (e) {
-      setError(competitiveError(e));
+      setError(competitiveErrorCode(e));
     } finally {
       setBusy(false);
     }
@@ -349,7 +353,7 @@ function Preparation({
       ) : null}
       {error ? (
         <p role="alert" className="text-red-200">
-          {error}
+          {t(competitiveErrorKey(error))}
         </p>
       ) : null}
     </Panel>
@@ -361,6 +365,7 @@ function challengeMatchId(match: WisdomMatchView | undefined) {
 }
 
 export default function CompetitiveMatch() {
+  const { t } = useTranslation();
   const { matchId = '' } = useParams(),
     { user } = useAuth();
   const { data, error, sending, retryable, refresh, submit } = useCompetitiveMatch(matchId, user?.id ?? '');
@@ -378,7 +383,7 @@ export default function CompetitiveMatch() {
   if (projection && user && data && data.match.status !== 'cancelled') {
     return <>
       <ChallengeArena key={matchId} projection={projection} playerId={user.id} lobbyPath={lobbyPath} casualDuel={casualDuel} callControls={callControls} ratingResult={data.match.ratingResult}
-        sending={sending} retryable={retryable} error={error} send={submit} />
+        sending={sending} retryable={retryable} error={error ? t(competitiveErrorKey(error)) : ''} send={submit} />
       {projection.outcome && data.match.mode === 'wager' && <PageShell><Preparation match={data.match} serverNow={data.serverNow} refresh={refresh} /></PageShell>}
     </>;
   }
@@ -398,7 +403,7 @@ export default function CompetitiveMatch() {
       {!data ? <p>Loading your duel…</p> : null}
       {error ? (
         <p role="alert" className="rounded border border-red-400/40 bg-red-950/40 p-3 text-red-100">
-          {error}
+          {t(competitiveErrorKey(error))}
         </p>
       ) : null}
       {retryable ? (

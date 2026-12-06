@@ -1,4 +1,5 @@
 import { Ban, Heart, RotateCcw, RotateCw, Shield, Sparkles, Swords, type LucideIcon } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import CardArtwork from './CardArtwork.js';
 import ElementIcon from './ElementIcon.js';
 import { getCardArtClass, getCardPresentation, type CycleKind, type DisplayCard } from '../utils/digitalCards.js';
@@ -19,7 +20,8 @@ interface DigitalCardFaceProps {
 
 /** Shared, non-interactive face; its owner supplies the action or inspect button. */
 export default function DigitalCardFace({ card, rotation = card.rotation ?? 0, variant = 'compact', imageLoading = 'eager', sizes, descriptionId, className = '' }: DigitalCardFaceProps) {
-  const view = getCardPresentation(card, rotation);
+  const { t } = useTranslation();
+  const view = getCardPresentation(card, rotation, t);
   const CurrentIcon = cycleIcons[view.current.kind];
   const detail = variant === 'detail';
 

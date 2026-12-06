@@ -1,5 +1,6 @@
 import { useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useTranslation } from 'react-i18next';
 import { getCardPresentation } from '../../utils/digitalCards.js';
 import { Info } from 'lucide-react';
 import DigitalCardFace from '../DigitalCardFace.js';
@@ -27,6 +28,7 @@ export default function TrainingCard({ card, onInspect, rotation = card.rotation
   motionAnchor?: string;
   marketRow?: boolean;
 }) {
+  const { t } = useTranslation();
   const tooltipId = useId();
   const root = useRef<HTMLDivElement>(null);
   const [preview, setPreview] = useState<{left: number; top: number; above: boolean} | null>(null);
@@ -37,7 +39,7 @@ export default function TrainingCard({ card, onInspect, rotation = card.rotation
     const width = Math.min(290, window.innerWidth - 16);
     setPreview({left: Math.max(8, Math.min(window.innerWidth-width-8, rect.left + (rect.width-width)/2)), top: above ? rect.top-4 : rect.bottom+4, above});
   };
-  const details = preview ? getCardPresentation(card, rotation) : null;
+  const details = preview ? getCardPresentation(card, rotation, t) : null;
   const caption = <><span><span>{card.name}</span>{playFace && action?.replacement && <small className="wd-play-replacement">Replaces {action.replacement}</small>}</span><Info size={12} aria-hidden="true" /></>;
   return <div ref={root} onPointerEnter={e => { if (e.pointerType === 'mouse') show(); }}
     onPointerLeave={() => setPreview(null)} onFocus={e => { if (e.target.matches(':focus-visible')) show(); }}
@@ -48,7 +50,7 @@ export default function TrainingCard({ card, onInspect, rotation = card.rotation
       aria-pressed={action?.pressed} title={action?.reason} data-guide-target={action?.guideTarget}>
       {playFace ? <PlayCardFace card={card} rotation={rotation} /> : <DigitalCardFace card={card} rotation={rotation} sizes={board ? '180px' : '(max-width: 767px) 250px, 360px'} />}
       {!playFace && !action && <span className="wd-card-detail-mark" aria-hidden="true"><Info size={13} /></span>}
-      {marketRow && <><span className="wd-market-row-name"><strong>{card.name}</strong><small>{getCardPresentation(card).typeLabel}</small></span>{action && <span className="wd-market-row-draw">Draw</span>}</>}
+      {marketRow && <><span className="wd-market-row-name"><strong>{card.name}</strong><small>{getCardPresentation(card, undefined, t).typeLabel}</small></span>{action && <span className="wd-market-row-draw">Draw</span>}</>}
       {playFace && !action && !marketRow && <span className="wd-play-caption">{caption}</span>}
       {!playFace && action?.replacement && <span className="wd-card-replacement">Replaces {action.replacement}</span>}
     </button>

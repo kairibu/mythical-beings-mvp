@@ -1,12 +1,15 @@
 import { useCallback, useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { ArenaButton, PageShell, Panel } from '../components/ui/index.js';
 import {
   competitive,
-  competitiveError,
+  competitiveErrorCode,
+  competitiveErrorKey,
   formatGem,
   localDate,
   parseGem,
+  type CompetitiveErrorCode,
 } from '../services/competitiveService.js';
 
 type Season = {
@@ -56,10 +59,11 @@ type Metrics = {
 type Metadata = { chainId: number; tokenDecimals: number; gemAddress: string };
 
 export default function LeagueAdmin() {
+  const { t } = useTranslation();
   const [metrics, setMetrics] = useState<Metrics | null>(null);
   const [data, setData] = useState<Dashboard | null>(null),
     [meta, setMeta] = useState<Metadata | null>(null),
-    [error, setError] = useState(''),
+    [error, setError] = useState<CompetitiveErrorCode | ''>(''),
     [busy, setBusy] = useState(false);
   const [name, setName] = useState(''),
     [start, setStart] = useState(''),
@@ -84,7 +88,7 @@ export default function LeagueAdmin() {
         if (live) setData(d);
       })
       .catch((e) => {
-        if (live) setError(competitiveError(e));
+        if (live) setError(competitiveErrorCode(e));
       });
     void competitive
       .invoke<Metadata>('league-admin', { action: 'admin_economy_metadata' })
@@ -115,7 +119,7 @@ export default function LeagueAdmin() {
       await refresh();
       return result;
     } catch (e) {
-      setError(competitiveError(e));
+      setError(competitiveErrorCode(e));
     } finally {
       setBusy(false);
     }
@@ -133,7 +137,7 @@ export default function LeagueAdmin() {
         chainId: meta.chainId,
       });
     } catch (e) {
-      setError(competitiveError(e));
+      setError(competitiveErrorCode(e));
     }
   };
   return (
@@ -144,7 +148,7 @@ export default function LeagueAdmin() {
       <h1 className="text-4xl font-bold">Administração da liga</h1>
       {error ? (
         <p role="alert" className="text-red-200">
-          {error}
+          {t(competitiveErrorKey(error))}
         </p>
       ) : null}
       {data ? (
@@ -503,7 +507,7 @@ export default function LeagueAdmin() {
           </details>
           <ArenaButton
             variant="ghost"
-            onClick={() => void refresh().catch((e) => setError(competitiveError(e)))}
+            onClick={() => void refresh().catch((e) => setError(competitiveErrorCode(e)))}
           >
             Atualizar painel
           </ArenaButton>

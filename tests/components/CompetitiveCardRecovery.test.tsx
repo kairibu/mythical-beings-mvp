@@ -33,9 +33,9 @@ vi.mock('../../src/hooks/useCompetitiveMatch.js', () => ({
     sending: false,
   }),
 }));
-vi.mock('../../src/services/competitiveService.js', () => ({
+vi.mock('../../src/services/competitiveService.js', async (loadOriginal) => ({
+  ...await loadOriginal<typeof import('../../src/services/competitiveService.js')>(),
   competitive: {},
-  competitiveError: (error: Error) => error.message,
   competitiveWalletConfig: () => mocks.config,
   formatGem: () => '1',
 }));

@@ -9,6 +9,7 @@ import TrainingSoundControls from '../training/TrainingSoundControls.js';
 import DuelTargetChoices from '../game/DuelTargetChoices.js';
 import DuelEffectHistory from '../game/DuelEffectHistory.js';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ArrowRight, Flag, History, Layers, Swords, Trophy, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type { CompetitiveCommand } from '@mythicalb/wisdom-duel-engine';
@@ -63,6 +64,7 @@ export default function ChallengeArena({ projection, playerId, lobbyPath, casual
   observer?: { turnLabel: string; latest: string; history: ReactNode };
 }) {
   const seat = playerId ?? projection.players[0].id;
+  const { t } = useTranslation();
   const modeName = casualDuel ? 'Casual duel' : projection.mode === 'wager' ? (projection.clock.reconnectUsed ? 'Hardcore duel' : 'Wager duel') : projection.mode === 'league' && !lobbyPath.startsWith('/challenge') ? 'League duel' : 'Weekly challenge';
   const lobbyLabel = observer ? 'Live duels' : casualDuel ? 'Player duels' : projection.mode === 'wager' ? 'Wagers' : 'Standings';
   const [tab, setTab] = useState<TrayTab>('market');
@@ -93,7 +95,7 @@ export default function ChallengeArena({ projection, playerId, lobbyPath, casual
   const hasResultDialog = Boolean(outcome && !resultDismissed && !retryable && !motion.presenting);
   const hasPendingDialog = !observer && Boolean(pending && !inspection && !outcome && !suspended);
   const activeSide = pregame || outcome || suspended || !choosing ? undefined : choosing === seat ? 'player' : 'opponent';
-  const selectedHint = selected && (getCardPresentation(selected, 0).current.kind === 'damage'
+  const selectedHint = selected && (getCardPresentation(selected, 0, t).current.kind === 'damage'
     ? `Play ${selected.name} on a creature. Its cycle damage resolves in your next Knowledge Phase.`
     : `Play ${selected.name} on one of your creatures.`);
   const message = error || observer?.latest || (outcome ? 'The duel is over.' : suspended ? 'The clocks are paused while this duel is reviewed.' : pending ? 'Choose a target to resolve the effect.' : !canAct ? 'Waiting for the opponent.' : selectedHint || 'Draw from the market, rotate a card in play, or select a card from your hand.');
