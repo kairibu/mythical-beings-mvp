@@ -1,22 +1,34 @@
 import { getDisplayCardById } from './cardCatalog.js';
+import type { TFunction } from 'i18next';
 import type { PublicMatchEvent } from '@mythicalb/wisdom-duel-engine/competitive';
 
-const matchEventLabels: Record<PublicMatchEvent['type'], string> = {
-  draw_knowledge: 'Draw from the Market',
-  rotate_creature: 'Rotate a Creature',
-  summon_knowledge: 'Play a Knowledge card',
-  rotate_knowledge: 'Rotate a Knowledge card',
-  resolve_pending_effect: 'Resolve effect',
-  end_turn: 'End Turn',
-  resign: 'Concede',
-  reconnect_window: 'Time to reconnect',
-  turn_timeout: 'Turn expired',
-  timeout: 'Time expired',
-  suspend: 'Pause match',
-  resume: 'Resume match',
-};
+/** Match event types → message keys, resolved at render time with the caller's `t`. */
+const matchEventKeys = {
+  draw_knowledge: 'history.drawKnowledge',
+  rotate_creature: 'history.rotateCreature',
+  summon_knowledge: 'history.summonKnowledge',
+  rotate_knowledge: 'history.rotateKnowledge',
+  resolve_pending_effect: 'history.resolveEffect',
+  end_turn: 'history.endTurn',
+  resign: 'history.resign',
+  reconnect_window: 'history.reconnectWindow',
+  turn_timeout: 'history.turnTimeout',
+  timeout: 'history.timeout',
+  suspend: 'history.suspend',
+  resume: 'history.resume',
+} as const satisfies Record<PublicMatchEvent['type'], string>;
 
-export const formatMatchEvent = (type?: PublicMatchEvent['type']) => type ? matchEventLabels[type] : 'Start';
+export const formatMatchEvent = (type: PublicMatchEvent['type'] | undefined, t: TFunction): string =>
+  type ? t(matchEventKeys[type]) : t('history.start');
+
+/**
+ * Stable tokens the app pushes into the engine-owned `GameState.log`. The engine log
+ * itself stays English (see the engine-text limitation); these tokens are translated
+ * at render time so they follow the active language.
+ */
+const logTokens = {
+  '@training.resigned': 'training.concededPractice',
+} as const;
 
 const escapeRegExp = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -41,10 +53,18 @@ const YOU_VERB_FORMS: Record<string, string> = {
   wins: 'win',
 };
 
+/**
+ * Rewrites engine-owned log sentences for display. This is an explicit English-only
+ * limitation: the engine emits raw prose instead of structured message IDs, so these
+ * regexes only normalise English text and are never a localization contract.
+ */
 export const formatGameHistoryEntry = (
   log: string,
   playerLabels: Record<string, string> = {},
+  t?: TFunction,
 ) => {
+  const token = (logTokens as Record<string, 'training.concededPractice'>)[log];
+  if (token) return t ? t(token) : log;
   let formatted = log
     .replace(/^\[(?:Apparition|Appearance|On play)\]\s*/i, 'On play · ')
     .replace(/^\[(?:Final|On final rotation)\]\s*/i, 'On final rotation · ')

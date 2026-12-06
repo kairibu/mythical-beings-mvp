@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { Creature, Knowledge } from '../game/types.js';
 import DigitalCardFace from './DigitalCardFace.js';
 import { getCardPresentation } from '../utils/digitalCards.js';
@@ -14,6 +15,7 @@ interface CardDetailOverlayProps {
 }
 
 const CardDetailOverlay: React.FC<CardDetailOverlayProps> = ({ card, open, onClose, contextLabel, showBack = false }) => {
+  const { t } = useTranslation();
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const previouslyFocusedRef = useRef<HTMLElement | null>(null);
@@ -78,7 +80,7 @@ const CardDetailOverlay: React.FC<CardDetailOverlayProps> = ({ card, open, onClo
 
   if (!open || !card || typeof document === 'undefined') return null;
 
-  const presentation = getCardPresentation(card);
+  const presentation = getCardPresentation(card, undefined, t);
 
   return createPortal(
     <div

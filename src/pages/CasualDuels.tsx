@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useNavigate, useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import OpenDuels from '../components/competition/OpenDuels.js';
 import { ArenaButton, Input, PageShell, Panel } from '../components/ui/index.js';
 import { duelAccountPath, invitationCode } from '../game/duelInvitation.js';
 import { useAuth } from '../hooks/useAuth.js';
-import { competitive, competitiveError, openDuels, publishDuel } from '../services/competitiveService.js';
+import { competitive, competitiveErrorCode, competitiveErrorKey, openDuels, publishDuel, type CompetitiveErrorCode } from '../services/competitiveService.js';
 
 export default function CasualDuels({ publicLobby = false }: { publicLobby?: boolean }) {
+  const { t } = useTranslation();
   const { user, loading } = useAuth();
   const player = user && !user.isGuest ? user.id : null;
   const navigate = useNavigate();
@@ -18,7 +20,7 @@ export default function CasualDuels({ publicLobby = false }: { publicLobby?: boo
   const roomCode = invitationCode(room);
   const [activeRoom, setActiveRoom] = useState('');
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState<CompetitiveErrorCode | ''>('');
   const [revision, setRevision] = useState(0);
   const sending = useRef(false);
 
@@ -46,7 +48,7 @@ export default function CasualDuels({ publicLobby = false }: { publicLobby?: boo
     const code = input === undefined ? null : invitationCode(input);
     setError('');
     if (input !== undefined && !code) {
-      setError('Enter the invitation link or the room code your friend shared.');
+      setError('invitation_required');
       return;
     }
     if (!player) {
@@ -67,7 +69,7 @@ export default function CasualDuels({ publicLobby = false }: { publicLobby?: boo
       }
       navigate(`/duel/${match.matchId}`);
     } catch (cause) {
-      setError(competitiveError(cause));
+      setError(competitiveErrorCode(cause));
       if (publicLobby) setRevision(value => value + 1);
       if (typeof cause === 'object' && cause !== null && 'code' in cause && cause.code === 'already_active') {
         const status = await competitive.queue('queue_status').catch(() => null);
@@ -120,6 +122,6 @@ export default function CasualDuels({ publicLobby = false }: { publicLobby?: boo
       </ArenaButton>
     </Panel>
     {!publicLobby && !invitation && joinForm}
-    {error && <p role="alert" className="text-red-200">{error}</p>}
+    {error && <p role="alert" className="text-red-200">{t(competitiveErrorKey(error))}</p>}
   </PageShell>;
 }

@@ -1,6 +1,7 @@
 import { getCardPresentation } from '../../utils/digitalCards.js';
 import { cardAnchor } from '../../game/presentation.js';
 import { BookOpen, Library } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { HUMAN_ID, validateTrainingAction, type TrainingAction, type TrainingSession } from '../../game/trainingSession.js';
 import type { GuideGlowTarget } from '../../hooks/useGuideGlow.js';
 import TrainingCard, { type CardAction, type DisplayCard } from './TrainingCard.js';
@@ -13,6 +14,7 @@ export function DuelTrays({ playerId, hand, market, deckCount, selectedId, tab, 
   onInspect: (card: DisplayCard) => void; direct?: boolean;
   marketList?: boolean; hiddenHands?: [number, number];
 }) {
+  const { t } = useTranslation();
   const tabs: TrayTab[] = ['hand', 'market'];
   const renderCard = (card: Knowledge, inMarket: boolean) => {
     const action = cardAction?.(card, inMarket);
@@ -20,7 +22,7 @@ export function DuelTrays({ playerId, hand, market, deckCount, selectedId, tab, 
     return <article key={card.instanceId} className={`wd-tray-card ${marketRow ? 'wd-market-row' : ''} ${selectedId === card.instanceId ? 'is-selected' : ''} ${action?.highlighted ? 'is-highlighted' : ''}`}>
       <TrainingCard motionAnchor={cardAnchor('', card)} card={card} selected={selectedId === card.instanceId} playFace={direct} onInspect={onInspect}
         action={direct ? action : undefined} marketRow={marketRow} />
-      {!direct && <><span className="wd-tray-name">{card.name}</span><span className="wd-card-stat">{getCardPresentation(card).typeLabel}</span>
+      {!direct && <><span className="wd-tray-name">{card.name}</span><span className="wd-card-stat">{getCardPresentation(card, undefined, t).typeLabel}</span>
       {action && <button className={`wd-card-action ${action.glowing ? 'wd-guide-glow' : ''}`} type="button" aria-disabled={!action.valid} aria-pressed={action.pressed} aria-label={action.label} data-guide-target={action.guideTarget} onClick={action.onActivate}>{inMarket ? 'Draw' : selectedId === card.instanceId ? 'Selected' : 'Select'}</button>}</>}
     </article>;
   };

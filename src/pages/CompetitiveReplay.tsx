@@ -1,5 +1,6 @@
 import { describeMotion } from '../utils/trainingMotion.js';
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router-dom';
 import {
   advanceMatch,
@@ -10,16 +11,17 @@ import {
 } from '@mythicalb/wisdom-duel-engine';
 import { formatMatchEvent } from '../utils/gameHistory.js';
 import { useAuth } from '../hooks/useAuth.js';
-import { competitive, competitiveError } from '../services/competitiveService.js';
+import { competitive, competitiveErrorCode, competitiveErrorKey, type CompetitiveErrorCode } from '../services/competitiveService.js';
 import { PageShell, Panel } from '../components/ui/index.js';
 import CardFaceByImage from '../components/CardFaceByImage.js';
 
 export default function CompetitiveReplay() {
+  const { t } = useTranslation();
   const { matchId = '' } = useParams(),
     { user } = useAuth();
   const [frames, setFrames] = useState<CompetitiveSnapshot[]>([]),
     [index, setIndex] = useState(0),
-    [error, setError] = useState('');
+    [error, setError] = useState<CompetitiveErrorCode | ''>('');
   useEffect(() => {
     let live = true;
     void (async () => {
@@ -51,7 +53,7 @@ export default function CompetitiveReplay() {
           setIndex(0);
         }
       } catch (e) {
-        if (live) setError(competitiveError(e));
+        if (live) setError(competitiveErrorCode(e));
       }
     })();
     return () => {
@@ -115,13 +117,13 @@ export default function CompetitiveReplay() {
       {projection?.events.at(-1)?.cues?.map((cue, i) => <p key={i}>{describeMotion(cue,user?.id)}</p>)}
       {frame ? (
         <p>
-          Turn {frame.state.turn} · {formatMatchEvent(frame.events[frame.events.length - 1]?.type)}
+          Turn {frame.state.turn} · {formatMatchEvent(frame.events[frame.events.length - 1]?.type, t)}
           {frame.outcome ? ` · ${frame.outcome.reason}` : ''}
         </p>
       ) : null}
       {error ? (
         <p role="alert" className="text-red-200">
-          {error}
+          {t(competitiveErrorKey(error))}
         </p>
       ) : null}
     </PageShell>

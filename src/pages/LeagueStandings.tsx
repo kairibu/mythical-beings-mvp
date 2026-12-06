@@ -1,13 +1,16 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { ArenaButton, PageShell, Panel } from '../components/ui/index.js';
 import { useAuth } from '../hooks/useAuth.js';
 import {
   competitive,
-  competitiveError,
+  competitiveErrorCode,
+  competitiveErrorKey,
   competitiveWalletConfig,
   formatGem,
   localDate,
+  type CompetitiveErrorCode,
   type WisdomLeagueResponse,
 } from '../services/competitiveService.js';
 const reasons: Record<string, string> = {
@@ -25,10 +28,11 @@ const statuses: Record<string, string> = {
   finalized: 'Finalizada',
 };
 export default function LeagueStandings() {
+  const { t } = useTranslation();
   const { user, polygonWallet, connectPolygonWallet } = useAuth();
   const [data, setData] = useState<WisdomLeagueResponse | null>(null),
     [seasonId, setSeasonId] = useState(''),
-    [error, setError] = useState(''),
+    [error, setError] = useState<CompetitiveErrorCode | ''>(''),
     [busy, setBusy] = useState(false),
     [reason, setReason] = useState(''),
     [message, setMessage] = useState('');
@@ -38,7 +42,7 @@ export default function LeagueStandings() {
       setData(next);
       if (!seasonId && next.seasons.length) setSeasonId((next.seasons.find(s => s.status === 'active' && s.fundingStatus === 'finalized') ?? next.seasons.find(s => s.status === 'active') ?? next.seasons[0]).id);
     } catch (e) {
-      setError(competitiveError(e));
+      setError(competitiveErrorCode(e));
     }
   }, [seasonId]);
   useEffect(() => {
@@ -55,7 +59,7 @@ export default function LeagueStandings() {
       await action();
       await refresh();
     } catch (e) {
-      setError(competitiveError(e));
+      setError(competitiveErrorCode(e));
     } finally {
       setBusy(false);
     }
@@ -230,7 +234,7 @@ export default function LeagueStandings() {
       ) : null}
       {error ? (
         <p role="alert" className="text-red-200">
-          {error}
+          {t(competitiveErrorKey(error))}
         </p>
       ) : null}
     </PageShell>

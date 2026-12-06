@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDown, ScrollText } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { formatGameHistoryEntry } from '../../utils/gameHistory.js';
 
 interface LogsProps {
@@ -10,14 +11,15 @@ interface LogsProps {
 const EMPTY_PLAYER_LABELS: Record<string, string> = {};
 
 const Logs: React.FC<LogsProps> = ({ logs, playerLabels = EMPTY_PLAYER_LABELS }) => {
+  const { t } = useTranslation();
   const headingId = React.useId();
   const logsListRef = useRef<HTMLOListElement>(null);
   const stickToBottomRef = useRef(true);
   const [showJumpToLatest, setShowJumpToLatest] = useState(false);
 
   const visibleLogs = useMemo(
-    () => logs.map((log) => formatGameHistoryEntry(log, playerLabels)),
-    [logs, playerLabels],
+    () => logs.map((log) => formatGameHistoryEntry(log, playerLabels, t)),
+    [logs, playerLabels, t],
   );
 
   const jumpToLatest = useCallback(() => {

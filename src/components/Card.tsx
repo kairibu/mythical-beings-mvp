@@ -1,6 +1,7 @@
 import React, { useCallback, useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { Info } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { useCardRegistry } from '../hooks/useCardRegistry.js';
 import { Creature, Knowledge } from '../game/types.js';
 import { cn } from './ui/cn.js';
@@ -51,6 +52,7 @@ const Card: React.FC<CardProps> = ({
   knowledgeStatus,
   imageLoading = 'eager',
 }) => {
+  const { t } = useTranslation();
   const registry = useCardRegistry();
   const [isZoomed, setIsZoomed] = useState(false);
   const [isInspecting, setIsInspecting] = useState(false);
@@ -66,7 +68,7 @@ const Card: React.FC<CardProps> = ({
 
   const getCardTypeLabel = () => {
     if (showBack) return 'Hidden card';
-    const view = getCardPresentation(card);
+    const view = getCardPresentation(card, undefined, t);
     return `${view.typeLabel}, ${view.valueLabel}`;
   };
 

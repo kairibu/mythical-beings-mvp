@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { ArrowLeft, ArrowRight, Clock3 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import type { Knowledge, PlayerState } from '../../game/types.js';
 import { getCardPresentation } from '../../utils/digitalCards.js';
 import TrainingDialog from './TrainingDialog.js';
@@ -22,6 +23,7 @@ interface TrainingIntroProps {
 }
 
 export default function TrainingIntro({ team, opponent, market, direct, progress, onProgress, onFinish }: TrainingIntroProps) {
+  const { t } = useTranslation();
   const { step, turnBeat, rotated } = progress;
   const nextButton = useRef<HTMLButtonElement>(null);
   const creature = team.creatures[0];
@@ -80,7 +82,7 @@ export default function TrainingIntro({ team, opponent, market, direct, progress
       title: 'Follow one card across turns',
       illustration: <CardTiming card={card} />,
       copy: <>
-        <p>{card.name} is an <strong>{getCardPresentation(card).typeLabel}</strong>. Play it on {creature.name} to trigger its <strong>On play</strong> effect. It stays there through the bot’s turn.</p>
+        <p>{card.name} is an <strong>{getCardPresentation(card, undefined, t).typeLabel}</strong>. Play it on {creature.name} to trigger its <strong>On play</strong> effect. It stays there through the bot’s turn.</p>
         <p>During <strong>your next Knowledge Phase</strong>, it deals damage and rotates. After its final rotation, the card goes to the discard pile.</p>
       </>,
     },

@@ -24,7 +24,8 @@ describe('bundle budget', () => {
       // Raised for the i18n runtime: see the rationale in bundle-budget-policy.mjs.
       initialJavaScriptGzipBytes: 134 * 1024,
       largestJavaScriptChunkGzipBytes: 80 * 1024,
-      initialCssGzipBytes: 20 * 1024,
+      // Raised from 20 KiB in Phase 1 for the language selector styles (measured 20.09 KiB).
+      initialCssGzipBytes: 20.5 * 1024,
     });
     expect(evaluateBundleMeasurements(withinBudget)).toEqual([]);
   });

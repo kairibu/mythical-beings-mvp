@@ -1,16 +1,19 @@
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router-dom';
 import CompetitiveQueue from '../components/CompetitiveQueue.js';
 import { ArenaButton, PageShell, Panel } from '../components/ui/index.js';
 import { useAuth } from '../hooks/useAuth.js';
 import {
-  challengeStandings, competitiveError, localDate, type WisdomChallengeResponse,
+  challengeStandings, competitiveErrorCode, competitiveErrorKey, localDate,
+  type CompetitiveErrorCode, type WisdomChallengeResponse,
 } from '../services/competitiveService.js';
 
 const PAGE_SIZE = 50;
 const OUTCOMES = { win: 'Win', loss: 'Loss', draw: 'Draw' } as const;
 
 export default function WeeklyChallenge() {
+  const { t } = useTranslation();
   const [params, setParams] = useSearchParams();
   const { user, loading } = useAuth();
   const actor = user && !user.isGuest ? user.id : null;
@@ -19,7 +22,7 @@ export default function WeeklyChallenge() {
   const offset = Number.isSafeInteger(offsetParam) && offsetParam > 0 && offsetParam <= 1000000 ? offsetParam : 0;
   const key = JSON.stringify([requested, offset, actor]);
   const [snapshot, setSnapshot] = useState<{ key: string; data: WisdomChallengeResponse } | null>(null);
-  const [error, setError] = useState('');
+  const [error, setError] = useState<CompetitiveErrorCode | ''>('');
   const [revision, setRevision] = useState(0);
   const data = snapshot?.key === key ? snapshot.data : null;
   const period = data?.periods.find((p) => p.id === data.periodId);
@@ -34,7 +37,7 @@ export default function WeeklyChallenge() {
         if (live) setSnapshot({ key, data: next });
       })
       .catch((e) => {
-        if (live) setError(competitiveError(e));
+        if (live) setError(competitiveErrorCode(e));
       });
     return () => { live = false; };
   }, [key, requested, offset, revision]);
@@ -61,7 +64,7 @@ export default function WeeklyChallenge() {
       <Link className="text-cyan-200 underline" to="/watch">Watch live duels</Link>
       {error ? (
         <Panel className="space-y-3 p-5">
-          <p role="alert" className="text-red-200">{error}</p>
+          <p role="alert" className="text-red-200">{t(competitiveErrorKey(error))}</p>
           <ArenaButton variant="ghost" onClick={refresh}>Try again</ArenaButton>
         </Panel>
       ) : !data ? <p role="status">Loading the weekly challenge…</p> : null}
@@ -82,8 +85,8 @@ export default function WeeklyChallenge() {
       {period ? (
         <Panel className="space-y-3 p-6">
           <h2 className="text-2xl font-bold text-amber-200">{period.name}</h2>
-          <p>{localDate(period.startsAt, 'en-GB')} — {localDate(period.endsAt, 'en-GB')} ({Intl.DateTimeFormat().resolvedOptions().timeZone})</p>
-          <p>{period.admissionOpen ? `The queue is open until ${localDate(period.queueClosesAt, 'en-GB')}.` : 'The queue is closed.'}</p>
+          <p>{localDate(period.startsAt)} — {localDate(period.endsAt)} ({Intl.DateTimeFormat().resolvedOptions().timeZone})</p>
+          <p>{period.admissionOpen ? `The queue is open until ${localDate(period.queueClosesAt)}.` : 'The queue is closed.'}</p>
           <p>Each player receives five different creatures and secretly chooses three. The two offers never overlap. Entry is free with a permanent Play Hub account.</p>
           <p>Each turn lasts 45 seconds. When time runs out, the turn passes. Let two of your turns pass in a row without making a move and you lose the duel.</p>
           <p>You start each edition with an Elo rating of 1,500. Only duels that finish during the edition count, up to two per pair of opponents in 24 hours.</p>
@@ -135,7 +138,7 @@ export default function WeeklyChallenge() {
               <ul className="space-y-2">
                 {data.myResults.map((result) => (
                   <li key={result.matchId}>
-                    {OUTCOMES[result.outcome]} · {localDate(result.finishedAt, 'en-GB')}
+                    {OUTCOMES[result.outcome]} · {localDate(result.finishedAt)}
                     {!result.ranked ? ' · Unranked' : ''}{' '}
                     <Link to={`/replay/${result.matchId}`} className="text-cyan-200 underline">View replay</Link>
                   </li>

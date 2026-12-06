@@ -1,4 +1,5 @@
 import { ArrowDown, ArrowRight, BookOpen, Check, Clock3, RotateCw } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import type { Creature, Knowledge, PlayerState } from '../../game/types.js';
 import { getCardArtClass, getCardPresentation, type DisplayCard } from '../../utils/digitalCards.js';
 import CardArtwork from '../CardArtwork.js';
@@ -103,7 +104,8 @@ export function WisdomExample({ creature, card, rotated, onRotate }: {
   creature: Creature; card: Knowledge; rotated: boolean; onRotate: () => void;
 }) {
   const example = { ...creature, currentWisdom: undefined, rotation: rotated ? 90 : 0 };
-  const { value: wisdom } = getCardPresentation(example);
+  const { t } = useTranslation();
+  const { value: wisdom } = getCardPresentation(example, undefined, t);
   return <figure className="lesson-illustration lesson-example" aria-label="Try a rotation with the lesson cards">
     <div className="lesson-example-pair" aria-hidden="true">
       <div className="lesson-example-card"><DigitalCardFace card={example} sizes="110px" /></div>
@@ -122,7 +124,8 @@ export function WisdomExample({ creature, card, rotated, onRotate }: {
 }
 
 export function CardTiming({ card }: { card: Knowledge }) {
-  const { current, description } = getCardPresentation(card, 0);
+  const { t } = useTranslation();
+  const { current, description } = getCardPresentation(card, 0, t);
   return <figure className="lesson-illustration lesson-timing" aria-label={`${card.name} across two of your turns`}>
     <div className="lesson-timing-stage">
       <div className="lesson-timing-card" aria-hidden="true"><DigitalCardFace card={card} rotation={0} sizes="76px" /></div>

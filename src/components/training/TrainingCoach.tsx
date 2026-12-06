@@ -1,4 +1,5 @@
 import { ArrowRight } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import type { GuideGlowTarget } from '../../hooks/useGuideGlow.js';
 import { GUIDED_CARD_ID, type GuideStep, type TrainingSession } from '../../game/trainingSession.js';
 import { getDisplayCardById } from '../../utils/cardCatalog.js';
@@ -7,6 +8,9 @@ import CardArtwork from '../CardArtwork.js';
 
 const firstCard = getDisplayCardById(GUIDED_CARD_ID);
 if (!firstCard) throw new Error('The guided lesson card is missing from the catalog.');
+// Module-level lesson data uses the shared instance's English default; the coach copy
+// itself becomes i18next keys in the page-extraction phase, at which point `first`
+// moves into the component with the component's own `t`.
 const first = getCardPresentation(firstCard);
 
 const steps: Record<Exclude<GuideStep, 'free'>, { title: string; text: string; progress: number }> = {
@@ -38,6 +42,7 @@ function MoveFigure({ card, label, from, to }: {
 }
 
 function MoveIllustration({ session }: { session: TrainingSession }) {
+  const { t } = useTranslation();
   const { game, guide, firstStrike } = session;
   const player = game.players[0];
   switch (guide) {
@@ -48,7 +53,7 @@ function MoveIllustration({ session }: { session: TrainingSession }) {
     case 'rotate': {
       const card = player.creatures.find(item => item.id === 'tarasca');
       if (!card) return null;
-      const { value, cycle, step } = getCardPresentation(card);
+      const { value, cycle, step } = getCardPresentation(card, undefined, t);
       const next = cycle[step + 1];
       return next && <MoveFigure card={card} label="Tarasca’s Wisdom" from={value} to={next.value} />;
     }
