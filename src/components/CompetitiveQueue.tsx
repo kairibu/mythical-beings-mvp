@@ -86,22 +86,22 @@ export default function CompetitiveQueue({ group }: { group: QueueGroup | null }
     <Panel className="space-y-4 p-6">
       {queue?.match ? (
         <div role="status" className="space-y-3">
-          <h2 className="text-2xl text-amber-200">Opponent found</h2>
-          <p>Accept the duel by {localDate(queue.match.deadline)}.</p>
+          <h2 className="text-2xl text-amber-200">{t('queue.opponentFound')}</h2>
+          <p>{t('queue.acceptBy', { deadline: localDate(queue.match.deadline) })}</p>
           <ArenaButton
             loading={busy}
             disabled={queue.match.accepted}
             onClick={() => void act('queue_accept')}
           >
-            {queue.match.accepted ? 'Waiting for your opponent' : 'Accept duel'}
+            {queue.match.accepted ? t('queue.waitingOpponent') : t('queue.acceptDuel')}
           </ArenaButton>
         </div>
       ) : queue?.ticket ? (
         <>
-          <p aria-live="polite">Players looking for a duel · {queue.searchingCount}</p>
-          <p>Searching since {localDate(queue.ticket.joinedAt)}. The search widens over time.</p>
+          <p aria-live="polite">{t('queue.searching', { count: queue.searchingCount })}</p>
+          <p>{t('queue.searchingSince', { joinedAt: localDate(queue.ticket.joinedAt) })}</p>
           <ArenaButton variant="ghost" loading={busy} onClick={() => void act('queue_leave')}>
-            Cancel search
+            {t('queue.cancelSearch')}
           </ArenaButton>
         </>
       ) : (
@@ -110,10 +110,10 @@ export default function CompetitiveQueue({ group }: { group: QueueGroup | null }
           disabled={!group || !queue || Boolean(queue.cooldownUntil)}
           onClick={() => void act('queue_enter')}
         >
-          Find an opponent
+          {t('queue.findOpponent')}
         </ArenaButton>
       )}
-      {queue?.cooldownUntil ? <p>You can join the queue again at {localDate(queue.cooldownUntil)}.</p> : null}
+      {queue?.cooldownUntil ? <p>{t('queue.cooldown', { time: localDate(queue.cooldownUntil) })}</p> : null}
       {shownError ? <p role="alert" className="text-red-200">{t(competitiveErrorKey(shownError))}</p> : null}
     </Panel>
   );
