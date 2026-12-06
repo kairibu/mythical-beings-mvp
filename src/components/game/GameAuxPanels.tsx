@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Knowledge } from '../../game/types.js';
 import { useCardRegistry } from '../../hooks/useCardRegistry.js';
+import { useTranslation } from 'react-i18next';
 import MarketColumn from './MarketColumn.js';
 import Logs from './Logs.js';
 
@@ -30,6 +31,7 @@ const GameAuxPanels: React.FC<GameAuxPanelsProps> = ({
   onDrawKnowledge,
 }) => {
   const registry = useCardRegistry();
+  const { t } = useTranslation();
   const [isDesktop, setIsDesktop] = useState(getIsDesktop);
 
   useEffect(() => {
@@ -74,16 +76,16 @@ const GameAuxPanels: React.FC<GameAuxPanelsProps> = ({
   }
 
   return (
-    <aside className="order-3 grid min-h-0 gap-2 md:grid-cols-2" aria-label="Market and game information">
+    <aside className="order-3 grid min-h-0 gap-2 md:grid-cols-2" aria-label={t('table.marketInfoAria')}>
       <details open className="min-h-0">
         <summary className="mb-2 cursor-pointer rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2 text-sm font-bold uppercase tracking-normal text-slate-200">
-          Market · {marketCards.length} face-up {marketCards.length === 1 ? 'card' : 'cards'}
+          {t('table.marketSummary', { count: marketCards.length })}
         </summary>
         {renderMarketPanel()}
       </details>
       <details open className="min-h-0">
         <summary className="mb-2 cursor-pointer rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2 text-sm font-bold uppercase tracking-normal text-slate-200">
-          Game history · {logs.length} {logs.length === 1 ? 'event' : 'events'}
+          {t('table.historySummary', { count: logs.length })}
         </summary>
         {renderLogsPanel()}
       </details>
