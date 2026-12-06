@@ -16,7 +16,14 @@ export const bundleBudgets = {
   // 31 game table, 32 competitive tree) and Phase 4 engine-text map adds English source
   // strings to the statically bundled en catalog; the measured per-leg growth so far is
   // ~1.6–1.7 KiB gzip per extraction leg, so ~140 KiB covers the remaining steps.
-  initialJavaScriptGzipBytes: 140 * 1024,
+  // Phase 3 step 30b raised 140 → 150 KiB: measured 141.51 KiB after extracting the
+  // lesson prose (TrainingSelection, TrainingIntro + figures, TrainingCoach, TrainingTutorial;
+  // the `lesson.*` section is the largest catalog addition so far at ~+7.4 KiB gzip —
+  // rich full-sentence keys for the guided lesson). Remaining growth: steps 31–32 are
+  // short UI labels (measured 1.6–1.8 KiB per extraction leg in 29/30a) and Phase 4 adds
+  // cardNames/cardText catalogs, so 150 KiB covers the plan with headroom instead of
+  // per-leg churn. Re-measure and tighten at Phase 5.
+  initialJavaScriptGzipBytes: 150 * 1024,
   largestJavaScriptChunkGzipBytes: 80 * 1024,
   // Raised from 20 KiB for the Phase 1 language selector. The shared `LanguageMenu`
   // (cog-wheel dialog + NavBar dropdown) and its radio/select styles are legitimately
