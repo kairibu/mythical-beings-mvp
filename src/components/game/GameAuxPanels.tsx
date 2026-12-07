@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { Knowledge } from '../../game/types.js';
+import type { EngineMessage } from '@mythicalb/wisdom-duel-engine/messages';
 import { useCardRegistry } from '../../hooks/useCardRegistry.js';
 import { useTranslation } from 'react-i18next';
 import MarketColumn from './MarketColumn.js';
 import Logs from './Logs.js';
+import type { LogPlayerLabels } from '../../i18n/engineText.js';
 
 interface GameAuxPanelsProps {
   marketCards: Knowledge[];
@@ -11,7 +13,8 @@ interface GameAuxPanelsProps {
   isMyTurn: boolean;
   phase: 'knowledge' | 'action' | 'end';
   logs: string[];
-  playerLabels?: Record<string, string>;
+  logMessages?: EngineMessage[];
+  playerLabels?: LogPlayerLabels;
   onDrawKnowledge: (knowledgeId: string) => void;
 }
 
@@ -27,6 +30,7 @@ const GameAuxPanels: React.FC<GameAuxPanelsProps> = ({
   isMyTurn,
   phase,
   logs,
+  logMessages,
   playerLabels,
   onDrawKnowledge,
 }) => {
@@ -58,7 +62,7 @@ const GameAuxPanels: React.FC<GameAuxPanelsProps> = ({
 
   const renderLogsPanel = () => (
     <div className="h-full min-h-0" ref={(el) => { if (el) registry.register('discard:anchor', el); }}>
-      <Logs logs={logs} playerLabels={playerLabels} />
+      <Logs logs={logs} logMessages={logMessages} playerLabels={playerLabels} />
     </div>
   );
 

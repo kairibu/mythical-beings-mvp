@@ -11,8 +11,14 @@ import en from './locales/en.js';
  * IDs through the `engine.*` catalog keys at display time:
  *
  * - `localizeEngineMessage` translates a message ID and interpolates its params.
- *   Card-reference params (`creatureId`, `knowledgeId`, …) are interpolated as
- *   localized card names; every other param is interpolated as-is.
+ *   Card-reference params (`creatureId`, `knowledgeId`, …) and any string param
+ *   that is a card ID are interpolated as localized card names; player IDs
+ *   resolve through the optional player-label map; every other param passes
+ *   through as-is. The log-specific wrapper is `localizeLogMessage`.
+ * - `localizeLogMessage` renders one match-log entry from its structured
+ *   `logMessages` element. The English `log` string is only a pass-through for
+ *   entries that carry no structured message (pre-migration snapshots); it is
+ *   never matched or parsed.
  * - `localizeCardName` / `localizeCardText` translate engine card IDs and fall
  *   back to the engine-provided value for unknown IDs.
  * - `localizePendingPrompt` renders `pendingEffect.promptMessage`. The English
@@ -53,7 +59,7 @@ type SectionKeys<T, P extends string = ''> = T extends string ? P
   : { [K in keyof T & string]: SectionKeys<T[K], P extends '' ? K : `${P}.${K}`> }[keyof T & string];
 
 /** Catalog sections that translate engine message IDs, keyed by the ID's path after `engine.`. */
-type EngineMessageCatalog = Pick<(typeof en)['engine'], 'error' | 'pending' | 'cue'>;
+type EngineMessageCatalog = Pick<(typeof en)['engine'], 'error' | 'pending' | 'cue' | 'log'>;
 
 /**
  * Message IDs this catalog translates; any other ID renders as the raw ID.
@@ -79,13 +85,39 @@ const isLocalized = (id: string): id is LocalizedEngineMessageId => {
   return typeof node === 'string';
 };
 
-/** Interpolation values for a message: card references become localized names, other params pass through. */
-const messageParams = (t: TFunction, message: EngineMessage): Record<string, string | number | boolean | null> => {
+/** Map of engine player IDs to display labels (viewer/bot names, seat labels). */
+export type LogPlayerLabels = Record<string, string>;
+
+/**
+ * Interpolation values for a message: player IDs resolve through the optional
+ * label map, card references and any string value that is a card ID become
+ * localized names, and everything else passes through verbatim. Machine codes
+ * (`commandType`, `choiceKind`, …) stay locale-neutral codes, never English prose.
+ */
+const messageParams = (
+  t: TFunction,
+  message: EngineMessage,
+  playerLabels?: LogPlayerLabels,
+): Record<string, string | number | boolean | null> => {
   const params: Record<string, string | number | boolean | null> = {};
   for (const [key, value] of Object.entries(message.params ?? {})) {
-    params[key] = CARD_REFERENCE_PARAMS.has(key) && typeof value === 'string'
-      ? localizeCardName(t, value, value)
-      : value;
+    if (key === 'reasonId' && typeof value === 'string') {
+      // A nested engine error ID renders as its own localized message.
+      params[key] = isLocalized(value)
+        ? localizeEngineMessage(t, { id: value as EngineMessage['id'] })
+        : value;
+    } else if (key === 'discardedIds' && typeof value === 'string') {
+      // Comma-joined card ID list from the engine; each entry localizes alone.
+      params[key] = value.split(',').map((id) => localizeCardName(t, id.trim(), id.trim())).join(', ');
+    } else if (typeof value === 'string') {
+      params[key] = playerLabels && value in playerLabels
+        ? playerLabels[value]
+        : CARD_REFERENCE_PARAMS.has(key) || NAME_IDS.has(value)
+          ? localizeCardName(t, value, value)
+          : value;
+    } else {
+      params[key] = value;
+    }
   }
   return params;
 };
@@ -95,12 +127,29 @@ const messageParams = (t: TFunction, message: EngineMessage): Record<string, str
  * catalog) render as the raw ID: the app is pinned to a known engine, so this only
  * occurs on a mis-deployed pairing and is diagnosable rather than mistranslated.
  */
-export function localizeEngineMessage(t: TFunction, message: EngineMessage): string {
+export function localizeEngineMessage(
+  t: TFunction,
+  message: EngineMessage,
+  playerLabels?: LogPlayerLabels,
+): string {
   if (!isLocalized(message.id)) return message.id;
   // The params object is derived from the engine message at runtime, so it cannot be
   // narrowed to the per-key interpolation shape i18next infers from the catalog.
   const translate = t as unknown as (key: LocalizedEngineMessageId, params: Record<string, string | number | boolean | null>) => string;
-  return translate(message.id, messageParams(t, message));
+  return translate(message.id, messageParams(t, message, playerLabels));
+}
+
+/**
+ * Renders one match-log entry from its structured `logMessages` element.
+ * Player-reference params resolve to the labels render sites supply ("You",
+ * "Bot", seat or profile labels); card references resolve from the catalog.
+ */
+export function localizeLogMessage(
+  t: TFunction,
+  message: EngineMessage,
+  playerLabels: LogPlayerLabels = {},
+): string {
+  return localizeEngineMessage(t, message, playerLabels);
 }
 
 /** Minimal prompt source: the engine's `PendingEffect` and its competitive projection. */

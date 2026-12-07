@@ -1,16 +1,20 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDown, ScrollText } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { formatGameHistoryEntry } from '../../utils/gameHistory.js';
+import type { EngineMessage } from '@mythicalb/wisdom-duel-engine/messages';
+import { formatLogEntry } from '../../utils/gameHistory.js';
+import type { LogPlayerLabels } from '../../i18n/engineText.js';
 
 interface LogsProps {
   logs: string[];
-  playerLabels?: Record<string, string>;
+  /** Structured entries, index-aligned with `logs`; may be shorter or absent on pre-migration snapshots. */
+  logMessages?: EngineMessage[];
+  playerLabels?: LogPlayerLabels;
 }
 
 const EMPTY_PLAYER_LABELS: Record<string, string> = {};
 
-const Logs: React.FC<LogsProps> = ({ logs, playerLabels = EMPTY_PLAYER_LABELS }) => {
+const Logs: React.FC<LogsProps> = ({ logs, logMessages, playerLabels = EMPTY_PLAYER_LABELS }) => {
   const { t } = useTranslation();
   const headingId = React.useId();
   const logsListRef = useRef<HTMLOListElement>(null);
@@ -18,8 +22,8 @@ const Logs: React.FC<LogsProps> = ({ logs, playerLabels = EMPTY_PLAYER_LABELS })
   const [showJumpToLatest, setShowJumpToLatest] = useState(false);
 
   const visibleLogs = useMemo(
-    () => logs.map((log) => formatGameHistoryEntry(log, playerLabels, t)),
-    [logs, playerLabels, t],
+    () => logs.map((log, index) => formatLogEntry(log, logMessages?.[index], playerLabels, t)),
+    [logs, logMessages, playerLabels, t],
   );
 
   const jumpToLatest = useCallback(() => {
