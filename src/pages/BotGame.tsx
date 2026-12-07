@@ -20,7 +20,7 @@ import { guideGlowSequence, useGuideGlow } from '../hooks/useGuideGlow.js';
 import CardDetailOverlay from '../components/CardDetailOverlay.js';
 import CardFaceByImage from '../components/CardFaceByImage.js';
 import { getPendingEffectCard } from '../utils/pendingEffectCard.js';
-import { localizeCardName, localizeCardReference, localizePendingPrompt } from '../i18n/engineText.js';
+import { localizeCardName, localizeEngineMessage, localizePendingPrompt, localizePendingPromptSource } from '../i18n/engineText.js';
 import TrainingBoard from '../components/training/TrainingBoard.js';
 import PlayCardFace from '../components/training/PlayCardFace.js';
 import TrainingTrays, { type TrayTab } from '../components/training/TrainingTrays.js';
@@ -51,7 +51,7 @@ function PracticeMatch({ team, mode, gameId, rulesOpen, openRules, resumeDuel, o
   const { game, guide } = session;
   const pending = game.pendingEffect;
   const lessonBonus = guide === 'end' && pending?.playerId === HUMAN_ID && pending.type === 'chooseCreatureToRotate'
-    && pending.sourceKnowledgeName === 'Tulpar' && pending.optional === true;
+    && pending.promptMessage?.id === 'engine.pending.tulpar_creature_rotate' && pending.optional === true;
   const [tab, setTab] = useState<TrayTab>('market');
   const [inspection, setInspection] = useState<DisplayCard | null>(null);
   const closeInspection = useCallback(() => setInspection(null), []);
@@ -193,7 +193,7 @@ function PracticeMatch({ team, mode, gameId, rulesOpen, openRules, resumeDuel, o
       <TrainingTrays direct={directCards} session={session} tab={tab} setTab={setTab} onAction={onAction} onSelect={instanceId => dispatch({ type: 'select', instanceId })} onInspect={setInspection} glow={glowTarget} />
     </div>
     <footer className="wd-actionbar">
-      <div className="wd-action-context"><p className={session.rejected ? 'wd-error' : summary && !selected && !pending && !session.feedback ? 'wd-idle-hint' : ''} role={session.rejected ? 'alert' : 'status'}>{session.feedback ? (session.feedback.kind === 'code' ? t(`training.${session.feedback.code}`) : session.feedback.text) : message}</p><ActionLog entries={flattenHistory(history, 8)} lines={logLines} /></div>
+      <div className="wd-action-context"><p className={session.rejected ? 'wd-error' : summary && !selected && !pending && !session.feedback ? 'wd-idle-hint' : ''} role={session.rejected ? 'alert' : 'status'}>{session.feedback ? (session.feedback.kind === 'code' ? t(`training.${session.feedback.code}`) : localizeEngineMessage(t, session.feedback.message)) : message}</p><ActionLog entries={flattenHistory(history, 8)} lines={logLines} /></div>
       <div className="wd-action-buttons">
         {selected && <button className="wd-icon-button" aria-label={t('training.cancelSelection')} onClick={() => dispatch({ type: 'select', instanceId: null })}><X size={18} /></button>}
         <button className="wd-discard-button" data-motion-anchor="discard" aria-label={t('training.discardCount', { count: game.discardPile.length })} onClick={() => setDialog('discard')}><Layers size={17} /><span>{game.discardPile.length}</span><span className="wd-discard-label">{t('motion.discards')}</span></button>
@@ -219,7 +219,7 @@ function PracticeMatch({ team, mode, gameId, rulesOpen, openRules, resumeDuel, o
         <Link className="wd-button" to="/how-to-play" target="_blank" rel="noopener">{t('training.rules.fullRules')}</Link>
       </div>
     </TrainingDialog>}
-    {pending?.playerId === HUMAN_ID && !lessonBonus && !rulesOpen && !inspection && !presenting && <TrainingDialog showBoard title={(pending.sourceKnowledgeName ? localizeCardReference(t, pending.sourceKnowledgeName) : '') || t('training.pending.chooseTarget')}>
+    {pending?.playerId === HUMAN_ID && !lessonBonus && !rulesOpen && !inspection && !presenting && <TrainingDialog showBoard title={localizePendingPromptSource(t, pending) || t('training.pending.chooseTarget')}>
       <p>{localizePendingPrompt(t, pending)}</p>
       <DuelTargetChoices view={game} board={containerRef} className="wd-effect-choices">{pending.choices.map((choice, index) => { const targetCard = getPendingEffectCard(game, choice); const choiceLabel = targetCard ? localizeCardName(t, targetCard.id, choice.label) : choice.label; return <button key={index} data-choice-index={index} className="wd-effect-choice" onClick={() => onAction({ type: 'RESOLVE_PENDING_EFFECT', payload: { playerId: HUMAN_ID, resolution: { effectId: pending.id, choice } } })}>{directCards && targetCard ? <span className="wd-effect-art"><PlayCardFace card={targetCard} /></span> : choice.image && <CardFaceByImage src={choice.image} alt={choiceLabel} card={targetCard} className="mx-auto mb-2 w-[100px]" />}<span>{choiceLabel}</span></button>; })}</DuelTargetChoices>
       <div className="wd-dialog-actions">

@@ -351,18 +351,91 @@ export const en = {
     terrestrial5: 'On final rotation, discard one opposing Knowledge card in play and gain one extra action on your next turn.',
   },
   /**
-   * Compatibility translations for the engine's pending-effect prompt templates
-   * (see `src/i18n/engineText.ts`). Unknown or drifted engine prompts stay English.
+   * Structured engine messages, keyed by the engine's message IDs
+   * (`engine.error.*` for rejected actions, `engine.pending.*` for pending-effect
+   * prompts, `engine.cue.*` for presentation-cue labels and reasons; see
+   * `src/i18n/engineText.ts`). Placeholders are named after the engine
+   * parameters; card-reference parameters (`creatureId`, `knowledgeId`) are
+   * interpolated as localized card names.
    */
   engine: {
+    error: {
+      envelope_shape: 'The command has an invalid shape.',
+      protocol_version_unsupported: 'The command protocol version is not supported.',
+      match_id_invalid: 'The match ID is invalid.',
+      command_id_invalid: 'The command ID is invalid.',
+      expected_version_invalid: 'The expected match version is invalid.',
+      command_shape: 'The command is invalid or contains untrusted fields.',
+      multiplayer_disabled: 'Multiplayer is not available in this release.',
+      authentication_required: 'Authentication is required.',
+      match_not_available: 'The match is not available.',
+      not_a_participant: 'The signed-in user is not a participant in this match.',
+      command_id_reused: 'This command was already used for a different action.',
+      match_already_finished: 'The match has already finished.',
+      turn_deadline_expired: 'The turn deadline has expired.',
+      version_conflict: 'The match has changed. Refresh before choosing another action.',
+      command_not_legal: 'This action is not allowed in the current match state.',
+      internal_error: 'The action could not be applied safely.',
+      current_player_not_found: 'The current player could not be determined.',
+      pending_effect_must_resolve_first: 'Resolve the pending card effect first.',
+      pending_effect_wrong_player: 'This pending effect must be resolved by the selected player.',
+      pending_effect_id_mismatch: 'This pending effect no longer matches your choice.',
+      no_pending_effect: 'There is no pending effect to resolve.',
+      not_players_turn: 'It is not this player’s turn, or the action is not for this player.',
+      not_action_phase: 'You can only act during the Action Phase.',
+      no_actions_left: 'No actions left this turn.',
+      player_not_found: 'The player could not be found.',
+      summon_missing_payload: 'Choose a Knowledge card and a Creature to play it on.',
+      target_creature_not_found: 'The target Creature could not be found.',
+      target_field_slot_not_found: 'The target field slot could not be found.',
+      slot_blocked_by_hurricane: '{{creatureId}} is blocked by Hurricane.',
+      card_not_in_hand: 'This Knowledge card is not in your hand.',
+      insufficient_creature_wisdom: 'This Creature does not have enough Wisdom.',
+      rotate_missing_payload: 'Choose a Creature to rotate.',
+      creature_not_found: 'The Creature could not be found.',
+      creature_max_rotation: '{{creatureId}} is already at maximum rotation.',
+      draw_missing_payload: 'Choose a Market card to draw.',
+      card_not_in_market: 'This Knowledge card is not in the Market.',
+    },
     pending: {
-      pele: 'Pele: choose an opposing Knowledge card with a lower Wisdom requirement than {{name}}.',
-      tulpar: 'Tulpar: choose one of your creatures to rotate.',
-      lafaic: 'Lafaic: choose one other Knowledge card to rotate.',
-      inkanyamba: 'Inkanyamba: you may discard one card from the Market.',
-      handLimit: 'Choose a card to discard until your hand has 5 cards.',
-      opponentHandDiscard: '{{name}}: choose one opponent hand card to discard.',
-      marketDraw: '{{name}}: choose one Market card to draw.',
+      discard_to_hand_limit: 'Choose a card to discard until your hand has 5 cards.',
+      opponent_hand_discard: '{{knowledgeId}}: choose one opponent hand card to discard.',
+      opposing_knowledge_discard: '{{knowledgeId}}: choose one opposing Knowledge card in play to discard.',
+      market_draw: '{{knowledgeId}}: choose one Market card to draw.',
+      knowledge_rotate: '{{knowledgeId}}: choose one of your Knowledge cards to rotate.',
+      pele_discard_lower_wisdom: '{{creatureId}}: choose an opposing Knowledge card with a lower Wisdom requirement than {{knowledgeId}}.',
+      tulpar_creature_rotate: '{{creatureId}}: choose one of your creatures to rotate.',
+      lafaic_knowledge_rotate: '{{creatureId}}: choose one other Knowledge card to rotate.',
+      inkanyamba_market_discard: '{{creatureId}}: you may discard one card from the Market.',
+    },
+    cue: {
+      zone_hand: 'Hand',
+      zone_power: 'Power',
+      zone_actions: 'Actions',
+      zone_action_phase: 'Action Phase',
+      zone_market: 'Market',
+      zone_deck: 'Deck',
+      zone_discard: 'Discard',
+      generic_card: 'a card',
+      card_effect: 'Card effect',
+      label_next_turn: 'Next turn',
+      reason: {
+        forced_discard: 'Forced discard',
+        final_rotation: 'Final rotation',
+        knowledge_phase: 'Knowledge Phase',
+        hand_limit: 'Hand limit',
+        free_draw: 'Free draw',
+        free_rotation: 'Free rotation',
+        replaced: 'Replaced',
+        played_on: '{{creatureId}}',
+        wisdom_bonus_active: '+1 Wisdom while in play',
+        wisdom_bonus_ended: 'Wisdom bonus ended',
+        play_blocked: 'Play blocked',
+        play_restored: 'Play restored',
+        knowledge_step_zero_damage: '0 damage at {{rotation}}°',
+        knowledge_step_defense_no_attack: '{{defense}} Defense at {{rotation}}°, no attack',
+        knowledge_step_zero_creature_wisdom: '0 damage because the Creature has 0 Wisdom',
+    },
     },
   },
   /** Shared duel board (`DuelBoard` in `TrainingBoard.tsx`), used by the training and competitive trees. */
@@ -1424,9 +1497,9 @@ export const en = {
     invalidUserData: 'Invalid user data',
   },
   /**
-   * Table-motion badges and screen-reader announcements. Card names, effect labels and
-   * reasons (`cue.label`, `cue.reason`) are engine-owned English text (Phase 4 boundary);
-   * these keys cover the app-owned words around them.
+   * Table-motion badges and screen-reader announcements. Engine card names, effect
+   * labels and reasons resolve from the structured cue fields (see
+   * `src/i18n/engineText.ts`); these keys cover the app-owned words around them.
    */
   motion: {
     defense: 'Defense',

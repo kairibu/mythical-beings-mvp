@@ -1,35 +1,31 @@
 import type { TFunction } from 'i18next';
-import { creatures, knowledgeCards } from '@mythicalb/wisdom-duel-engine/catalog';
+import type { EngineMessage } from '@mythicalb/wisdom-duel-engine/messages';
 import en from './locales/en.js';
-import type { PendingEffect } from '../game/types.js';
 
 /**
- * Localization boundary for engine-owned text (plan-il8n.md Phase 4).
+ * Localization boundary for engine-owned text.
  *
- * The engine emits card names, card rules text and pending-effect prompts as raw
- * English strings. This module resolves them against the `cardNames.*`,
- * `cardText.*` and `engine.pending.*` catalog keys at display time:
+ * The engine emits user-facing text as structured messages: a stable message ID
+ * (`engine.error.*`, `engine.pending.*`, `engine.log.*`, `engine.cue.*`) plus
+ * scalar parameters, with cards carried by catalog ID. This module renders those
+ * IDs through the `engine.*` catalog keys at display time:
  *
- * - `localizeCardName` / `localizeCardText` translate known engine card IDs and fall
- *   back to the engine-provided value for anything else.
- * - `localizePendingPrompt` keys the seven known prompt templates off the engine's
- *   stable `pendingEffect.type` union and passes unknown or drifted prompts through
- *   in English unchanged.
+ * - `localizeEngineMessage` translates a message ID and interpolates its params.
+ *   Card-reference params (`creatureId`, `knowledgeId`, …) are interpolated as
+ *   localized card names; every other param is interpolated as-is.
+ * - `localizeCardName` / `localizeCardText` translate engine card IDs and fall
+ *   back to the engine-provided value for unknown IDs.
+ * - `localizePendingPrompt` renders `pendingEffect.promptMessage`. The English
+ *   `prompt` field is only a pass-through for pre-migration snapshots that carry
+ *   no structured message; it is never matched or parsed.
  *
- * The prompt matching is a documented compatibility layer, not a localization
- * contract: it verifies the exact English templates so engine template drift
- * degrades to the raw text instead of mistranslating. Structured engine message IDs
- * remain follow-up engine work.
+ * The catalog never matches English engine strings. An unknown message ID falls
+ * back to the engine's own English rendering of that ID.
  */
 
 type LocalizableCardId = keyof typeof en.cardNames;
 const NAME_IDS = new Set<string>(Object.keys(en.cardNames) as LocalizableCardId[]);
 const TEXT_IDS = new Set<string>(Object.keys(en.cardText) as LocalizableCardId[]);
-
-/** Engine card name → catalog ID, for engine text that interpolates names instead of IDs. */
-const NAME_TO_ID = new Map(
-  [...creatures, ...knowledgeCards].map((card) => [card.name, card.id] as const),
-);
 
 const localizeBySection = (
   t: TFunction,
@@ -52,121 +48,97 @@ export function localizeCardText(t: TFunction, id: string, fallback: string): st
   return localizeBySection(t, TEXT_IDS, 'cardText', id, fallback);
 }
 
-/**
- * Localizes an engine card reference that may be an ID or a display name
- * (the engine interpolates names into prompts; snapshots carry IDs).
- * Exported for callers that hold engine names, e.g. choice labels.
- */
-export function localizeCardReference(t: TFunction, value: string): string {
-  const id = NAME_IDS.has(value) ? value : NAME_TO_ID.get(value);
-  return id ? localizeCardName(t, id, value) : value;
-}
+/** Flattened key paths of a catalog section, e.g. `cue` yields `reason.forced_discard`. */
+type SectionKeys<T, P extends string = ''> = T extends string ? P
+  : { [K in keyof T & string]: SectionKeys<T[K], P extends '' ? K : `${P}.${K}`> }[keyof T & string];
 
-const localizeEngineCardReference = localizeCardReference;
-
-type PendingPromptSpec =
-  | { kind: 'static'; key: PendingPromptKey; template: string }
-  | { kind: 'sourceName'; key: PendingPromptKey; suffix: string }
-  | { kind: 'playedName' };
-
-type PendingPromptKey =
-  | 'engine.pending.lafaic'
-  | 'engine.pending.tulpar'
-  | 'engine.pending.inkanyamba'
-  | 'engine.pending.handLimit'
-  | 'engine.pending.opponentHandDiscard'
-  | 'engine.pending.marketDraw';
-type StaticPendingPromptKey =
-  | 'engine.pending.lafaic'
-  | 'engine.pending.tulpar'
-  | 'engine.pending.inkanyamba'
-  | 'engine.pending.handLimit';
+/** Catalog sections that translate engine message IDs, keyed by the ID's path after `engine.`. */
+type EngineMessageCatalog = Pick<(typeof en)['engine'], 'error' | 'pending' | 'cue'>;
 
 /**
- * The seven pending-effect prompt templates the engine emits (engine `passives.js`
- * and `state.js`), keyed by its stable `pendingEffect.type` union:
- *
- * - `static`: the engine emits one fixed English sentence per type.
- * - `sourceName`: `<source card name><suffix>`, e.g. "Serpent: choose one opponent
- *   hand card to discard." The name is re-localized from `sourceKnowledgeId` when
- *   available, otherwise from the prompt text itself.
- * - `playedName` (Pele): the just-played knowledge's name is interpolated at the end,
- *   "Pele: choose an opposing Knowledge card with a lower Wisdom requirement than
- *   <name>." It is extracted from the raw prompt and localized via the catalog.
+ * Message IDs this catalog translates; any other ID renders as the raw ID.
+ * `error`/`pending` are flat sections; `cue` nests its `reason.*` keys like the IDs do.
  */
-const PENDING_PROMPTS: Record<PendingEffect['type'], PendingPromptSpec> = {
-  chooseKnowledgeToRotate: {
-    kind: 'static',
-    key: 'engine.pending.lafaic',
-    template: 'Lafaic: choose one other Knowledge card to rotate.',
-  },
-  chooseOpponentKnowledgeDiscard: { kind: 'playedName' },
-  chooseCreatureToRotate: {
-    kind: 'static',
-    key: 'engine.pending.tulpar',
-    template: 'Tulpar: choose one of your creatures to rotate.',
-  },
-  chooseMarketDiscard: {
-    kind: 'static',
-    key: 'engine.pending.inkanyamba',
-    template: 'Inkanyamba: you may discard one card from the Market.',
-  },
-  discardToHandLimit: {
-    kind: 'static',
-    key: 'engine.pending.handLimit',
-    template: 'Choose a card to discard until your hand has 5 cards.',
-  },
-  chooseOpponentHandDiscard: {
-    kind: 'sourceName',
-    key: 'engine.pending.opponentHandDiscard',
-    suffix: ': choose one opponent hand card to discard.',
-  },
-  chooseMarketDraw: {
-    kind: 'sourceName',
-    key: 'engine.pending.marketDraw',
-    suffix: ': choose one Market card to draw.',
-  },
+type LocalizedEngineMessageId = {
+  [Section in keyof EngineMessageCatalog & string]:
+    `engine.${Section}.${SectionKeys<EngineMessageCatalog[Section]>}`;
+}[keyof EngineMessageCatalog & string];
+
+/** Engine parameter names whose values are catalog card IDs (never display names). */
+const CARD_REFERENCE_PARAMS = new Set(['creatureId', 'knowledgeId', 'cardId', 'replacedId']);
+
+const isLocalized = (id: string): id is LocalizedEngineMessageId => {
+  if (!id.startsWith('engine.')) return false;
+  const parts = id.split('.').slice(1);
+  if (parts.length < 2) return false;
+  let node: unknown = en.engine;
+  for (const part of parts) {
+    if (!node || typeof node !== 'object' || !(part in (node as Record<string, unknown>))) return false;
+    node = (node as Record<string, unknown>)[part];
+  }
+  return typeof node === 'string';
 };
 
-/** Exposed for the engine-upgrade coverage check in `tests/i18n/engineText.test.ts`. */
-export const KNOWN_PENDING_TYPES = Object.keys(PENDING_PROMPTS) as PendingEffect['type'][];
-
-const PELE_TEMPLATE =
-  /^Pele: choose an opposing Knowledge card with a lower Wisdom requirement than (.+)\.$/;
-
-/**
- * Minimal prompt source: the engine's `PendingEffect` plus the competitive
- * projection's narrower `ProjectedPendingEffect` (which omits the source fields).
- */
-type PendingPromptSource = Pick<PendingEffect, 'type' | 'prompt'>
-  & Partial<Pick<PendingEffect, 'sourceKnowledgeId' | 'sourceKnowledgeName'>>;
+/** Interpolation values for a message: card references become localized names, other params pass through. */
+const messageParams = (t: TFunction, message: EngineMessage): Record<string, string | number | boolean | null> => {
+  const params: Record<string, string | number | boolean | null> = {};
+  for (const [key, value] of Object.entries(message.params ?? {})) {
+    params[key] = CARD_REFERENCE_PARAMS.has(key) && typeof value === 'string'
+      ? localizeCardName(t, value, value)
+      : value;
+  }
+  return params;
+};
 
 /**
- * Translates a pending-effect prompt through the compatibility map. Unknown effect
- * types, missing interpolation data or engine template drift return the raw
- * engine-owned English prompt unchanged.
+ * Translates a structured engine message. Unknown IDs (an engine newer than this
+ * catalog) render as the raw ID: the app is pinned to a known engine, so this only
+ * occurs on a mis-deployed pairing and is diagnosable rather than mistranslated.
  */
+export function localizeEngineMessage(t: TFunction, message: EngineMessage): string {
+  if (!isLocalized(message.id)) return message.id;
+  // The params object is derived from the engine message at runtime, so it cannot be
+  // narrowed to the per-key interpolation shape i18next infers from the catalog.
+  const translate = t as unknown as (key: LocalizedEngineMessageId, params: Record<string, string | number | boolean | null>) => string;
+  return translate(message.id, messageParams(t, message));
+}
+
+/** Minimal prompt source: the engine's `PendingEffect` and its competitive projection. */
+export type PendingPromptSource = {
+  /** English compat text; only used when `promptMessage` is absent (pre-migration snapshot). */
+  prompt: string;
+  promptMessage?: EngineMessage;
+};
+
+/** Renders a pending-effect prompt from its structured message. */
 export function localizePendingPrompt(t: TFunction, pending: PendingPromptSource): string {
-  const spec = PENDING_PROMPTS[pending.type];
-  const raw = pending.prompt;
-  if (!spec) return raw;
+  return pending.promptMessage ? localizeEngineMessage(t, pending.promptMessage) : pending.prompt;
+}
 
-  if (spec.kind === 'static') {
-    return raw === spec.template ? t(spec.key as StaticPendingPromptKey) : raw;
-  }
+/**
+ * Catalog ID of the card that opened a pending effect (the `creatureId`/`knowledgeId`
+ * of its prompt message), or `undefined` when the prompt names no card.
+ */
+export function pendingPromptSourceId(pending: PendingPromptSource): string | undefined {
+  const params = pending.promptMessage?.params;
+  const source = params?.creatureId ?? params?.knowledgeId;
+  return typeof source === 'string' ? source : undefined;
+}
 
-  if (spec.kind === 'playedName') {
-    const match = PELE_TEMPLATE.exec(raw);
-    if (!match) return raw;
-    return t('engine.pending.pele', { name: localizeEngineCardReference(t, match[1]) });
-  }
+/** Display name of the card that opened a pending effect, or `undefined`. */
+export function localizePendingPromptSource(t: TFunction, pending: PendingPromptSource): string | undefined {
+  const id = pendingPromptSourceId(pending);
+  return id ? localizeCardName(t, id, id) : undefined;
+}
 
-  // `<source card name><suffix>`: the name is read back from the template itself so
-  // competitive projections that omit `sourceKnowledgeName` still localize. The name
-  // is authoritative; the engine's `sourceKnowledgeId` can point at the triggering
-  // knowledge even when the source is a creature.
-  if (!raw.endsWith(spec.suffix)) return raw;
-  const rawName = raw.slice(0, raw.length - spec.suffix.length);
-  const reference = NAME_TO_ID.has(rawName) ? rawName : pending.sourceKnowledgeId ?? rawName;
-  return t(spec.key, { name: localizeEngineCardReference(t, reference) });
+/** A projected or state-level pending choice; only card-backed choices carry a catalog `cardId`. */
+export type PendingChoiceSource = { label: string; cardId?: string };
+
+/**
+ * Display label for a pending-effect choice. Card-backed choices resolve from the
+ * catalog by `cardId`; concealed choices ("Hidden card N") and choices without a
+ * catalog ID keep the engine-provided label.
+ */
+export function localizePendingChoice(t: TFunction, choice: PendingChoiceSource): string {
+  return choice.cardId ? localizeCardName(t, choice.cardId, choice.label) : choice.label;
 }

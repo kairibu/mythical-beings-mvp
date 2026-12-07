@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cardAnchor } from '../../game/presentation.js';
-import { localizeCardName } from '../../i18n/engineText.js';
+import { localizeCardName, localizeEngineMessage } from '../../i18n/engineText.js';
 import { BookOpen, RotateCw } from 'lucide-react';
 import ElementIcon from '../ElementIcon.js';
 import { getCreatureWisdom } from '../../game/utils.js';
@@ -105,7 +105,7 @@ export default function TrainingBoard({ session, onAction, onInspect, hud, direc
         label: selected ? (replacement ? t('board.playOnReplacing', { card: cardLabel, creature: creatureLabel, replacement }) : t('board.playOn', { card: cardLabel, creature: creatureLabel })) : t('board.rotateName', { creature: creatureLabel }),
         onActivate: () => onAction(action),
         valid: validation.isValid,
-        reason: validation.reason,
+        reason: validation.reason ? localizeEngineMessage(t, validation.reason) : undefined,
         highlighted: validation.isValid && (Boolean(selected) || (session.guide === 'rotate' && creature.id === 'tarasca')),
         guideTarget,
         glowing: glow != null && guideTarget === glow,
