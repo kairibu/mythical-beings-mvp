@@ -2,6 +2,7 @@ import { COMPETITIVE_CATALOG } from '@mythicalb/wisdom-duel-engine/competitive';
 import { gameReducer, initializeGame } from './state.js';
 import { createGameRandomState } from './random.js';
 import { isValidAction, type RuleValidationResult } from './rules.js';
+import type { EngineMessage } from '@mythicalb/wisdom-duel-engine/messages';
 import type { GameAction, GameState } from './types.js';
 import { GUIDED_TEAM, type TrainingMode } from '../utils/trainingMode.js';
 
@@ -13,10 +14,10 @@ export type GuideStep = 'welcome' | 'draw' | 'rotate' | 'watch' | 'summon' | 'en
 export type TrainingAction = Exclude<GameAction, { type: 'SET_GAME_STATE' | 'INITIALIZE_GAME' }>;
 /** App-owned guide/error messages become stable codes, translated at the UI boundary. */
 export type TrainingFeedbackCode = 'guideFollowLesson' | 'actionUnavailable';
-/** Engine validation reasons stay English prose until the engine exposes structured message IDs. */
+/** Engine validation reasons are structured `engine.error.*` messages, translated at the UI boundary. */
 export type TrainingFeedback =
   | { kind: 'code'; code: TrainingFeedbackCode }
-  | { kind: 'engine'; text: string };
+  | { kind: 'engine'; message: EngineMessage };
 export interface TrainingSession {
   game: GameState;
   guide: GuideStep;
@@ -75,7 +76,7 @@ export function validateTrainingAction(session: TrainingSession, action: Trainin
 export function trainingSessionReducer(session: TrainingSession, event: TrainingEvent): TrainingSession {
   if (event.type === 'end-guided-turn') {
     const pending = session.game.pendingEffect;
-    if (session.guide !== 'end' || !pending?.optional || pending.sourceKnowledgeName !== 'Tulpar') return session;
+    if (session.guide !== 'end' || !pending?.optional || pending.promptMessage?.id !== 'engine.pending.tulpar_creature_rotate') return session;
     const skipped = trainingSessionReducer(session, { type: 'play', action: { type: 'RESOLVE_PENDING_EFFECT',
       payload: { playerId: HUMAN_ID, resolution: { effectId: pending.id, skip: true } } } });
     if (skipped.game.turn !== session.game.turn || skipped.game.pendingEffect || skipped.rejected) return skipped;
@@ -103,7 +104,7 @@ export function trainingSessionReducer(session: TrainingSession, event: Training
   const validation = validateTrainingAction(session, event.action);
   if (!validation.isValid) return { ...session,
     feedback: validation.guide ? { kind: 'code', code: 'guideFollowLesson' }
-      : validation.reason ? { kind: 'engine', text: validation.reason }
+      : validation.reason ? { kind: 'engine', message: validation.reason }
         : { kind: 'code', code: 'actionUnavailable' },
     rejected: true };
   const game = gameReducer({ ...session.game, presentationCues: [] }, event.action);
