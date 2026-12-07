@@ -36,9 +36,11 @@ export const bundleBudgets = {
   // Engine i18n migration raised 154 → 156 KiB: measured 154.05 KiB after adding the
   // structured engine-message catalog sections (`engine.error.*`, `engine.pending.*`,
   // `engine.cue.*`) to the four locale catalogs — the app's replacement for matching
-  // English engine strings (see `src/i18n/engineText.ts`). The `engine.log.*` section
-  // of the match-log localization leg needs its own documented raise and re-measure.
-  initialJavaScriptGzipBytes: 156 * 1024,
+  // English engine strings (see `src/i18n/engineText.ts`).
+  // Match-log localization raised 156 → 157 KiB: measured 156.10 KiB after adding the
+  // `engine.log.*` catalog section (93 IDs in all four locales) plus the structured
+  // log renderer replacing the English regex rewrites (see `src/utils/gameHistory.ts`).
+  initialJavaScriptGzipBytes: 157 * 1024,
   largestJavaScriptChunkGzipBytes: 80 * 1024,
   // Raised from 20 KiB for the Phase 1 language selector. The shared `LanguageMenu`
   // (cog-wheel dialog + NavBar dropdown) and its radio/select styles are legitimately

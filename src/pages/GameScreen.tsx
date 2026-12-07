@@ -165,7 +165,7 @@ const GameScreen: React.FC = () => {
   const playerTwoPower = gameState?.players[1]?.power ?? 0;
   const playerOneId = gameState?.players[0]?.id;
   const playerTwoId = gameState?.players[1]?.id;
-  const gameLog = gameState?.log;
+  const gameLogMessages = gameState?.logMessages;
   const fieldPlayers = gameState?.players;
 
   // Damage floater: watch power changes (must run every render to keep hook order stable)
@@ -181,7 +181,7 @@ const GameScreen: React.FC = () => {
       prevPowersRef.current,
       current,
       [playerOneId, playerTwoId],
-      gameLog ?? [],
+      gameLogMessages,
     );
     if (detected) {
       const rect = registry.getRect(`power:${detected.playerIndex}`);
@@ -200,7 +200,7 @@ const GameScreen: React.FC = () => {
     prevPowersRef.current = current;
   }, [
     damageGameId,
-    gameLog,
+    gameLogMessages,
     playerOneId,
     playerOnePower,
     playerTwoId,
@@ -235,8 +235,8 @@ const GameScreen: React.FC = () => {
 
   // Knowledge-phase attack movement: damage floaters come only from observed power deltas.
   useEffect(() => {
-    if (!damageGameId || !fieldPlayers || !gameLog) return;
-    const newIdx = gameLog.length - 1;
+    if (!damageGameId || !fieldPlayers || !gameLogMessages) return;
+    const newIdx = gameLogMessages.length - 1;
     if (previousLogGameIdRef.current !== damageGameId) {
       previousLogGameIdRef.current = damageGameId;
       lastLogIndexRef.current = newIdx;
@@ -244,7 +244,7 @@ const GameScreen: React.FC = () => {
     }
     if (newIdx < 0 || newIdx === lastLogIndexRef.current) return;
     lastLogIndexRef.current = newIdx;
-    const attack = findAttackMoveSource(gameLog[newIdx], fieldPlayers);
+    const attack = findAttackMoveSource(gameLogMessages[newIdx], fieldPlayers);
     if (!attack) return;
     const fromId = `table:${attack.attackerInstanceId}`;
     const targetAnchor = `power:${attack.targetPlayerIndex}`;
@@ -256,7 +256,7 @@ const GameScreen: React.FC = () => {
         image: attack.image,
       });
     }
-  }, [damageGameId, fieldPlayers, gameLog, registry]);
+  }, [damageGameId, fieldPlayers, gameLogMessages, registry]);
 
   if (authLoading || idLoading || gameLoading || profilesLoading) {
     console.log(`[Render] Showing Loading Game... (auth: ${authLoading}, id: ${idLoading}, game: ${gameLoading}, profiles: ${profilesLoading})`);
@@ -494,6 +494,7 @@ const GameScreen: React.FC = () => {
       isMyTurn={isMyTurn && !gameState.pendingEffect}
       phase={mapPhaseForTableArea(gameState.phase)}
       logs={gameState.log}
+      logMessages={gameState.logMessages}
       playerLabels={playerLabelsById}
       onDrawKnowledge={handleMarketClick}
     />

@@ -1,12 +1,13 @@
 import { creatures, knowledgeCards } from '@mythicalb/wisdom-duel-engine/catalog';
 import { engineMessageText } from '@mythicalb/wisdom-duel-engine/messages';
-import type { EngineCueId, EngineErrorId, EnginePendingId } from '@mythicalb/wisdom-duel-engine/messages';
+import type { EngineCueId, EngineErrorId, EngineLogId, EnginePendingId } from '@mythicalb/wisdom-duel-engine/messages';
 import type { PendingEffect } from '../../src/game/types.js';
 import { i18n } from '../../src/i18n/i18n.js';
 import {
   localizeCardName,
   localizeCardText,
   localizeEngineMessage,
+  localizeLogMessage,
   localizePendingChoice,
   localizePendingPrompt,
   localizePendingPromptSource,
@@ -100,10 +101,107 @@ const ENGINE_CUE_IDS = {
   'engine.cue.reason.knowledge_step_zero_creature_wisdom': true,
 } as const satisfies Record<EngineCueId, true>;
 
+const ENGINE_LOG_IDS = {
+  'engine.log.game_initialized': true,
+  'engine.log.game_winner': true,
+  'engine.log.game_winner_defeated': true,
+  'engine.log.game_winner_zero_power': true,
+  'engine.log.game_draw': true,
+  'engine.log.game_draw_zero_power': true,
+  'engine.log.turn_started': true,
+  'engine.log.action_phase_started': true,
+  'engine.log.knowledge_phase_started': true,
+  'engine.log.knowledge_phase_ended': true,
+  'engine.log.action_completed': true,
+  'engine.log.action_completed_free': true,
+  'engine.log.action_limit_reached': true,
+  'engine.log.invalid_action': true,
+  'engine.log.invalid_action_pending': true,
+  'engine.log.invalid_action_command': true,
+  'engine.log.player_rotated_creature': true,
+  'engine.log.player_drew_from_market': true,
+  'engine.log.summon_played': true,
+  'engine.log.summon_replaced': true,
+  'engine.log.action_knowledge_rotated': true,
+  'engine.log.action_knowledge_rotated_off': true,
+  'engine.log.on_play_power_bonus': true,
+  'engine.log.on_play_no_cards_to_discard': true,
+  'engine.log.on_play_market_empty': true,
+  'engine.log.passive_dudugera_free_summon': true,
+  'engine.log.passive_kappa_free_summon': true,
+  'engine.log.defense_knowledge': true,
+  'engine.log.defense_empty_opposing_slot': true,
+  'engine.log.defense_trempulcahue': true,
+  'engine.log.passive_bypass_defense': true,
+  'engine.log.effect_damage': true,
+  'engine.log.effect_damage_defense': true,
+  'engine.log.effect_damage_defense_bypassed': true,
+  'engine.log.effect_damage_zero': true,
+  'engine.log.effect_damage_bonus': true,
+  'engine.log.effect_rotation_damage': true,
+  'engine.log.effect_no_damage': true,
+  'engine.log.effect_no_damage_zero_wisdom': true,
+  'engine.log.effect_no_damage_passive_defense': true,
+  'engine.log.effect_no_damage_or_defense': true,
+  'engine.log.effect_no_damage_or_power': true,
+  'engine.log.effect_no_rotational_damage': true,
+  'engine.log.no_knowledge_to_rotate': true,
+  'engine.log.effect_potential_defense': true,
+  'engine.log.effect_discarded_opposing_knowledge': true,
+  'engine.log.effect_no_opposing_knowledge': true,
+  'engine.log.final_rotation_no_discard': true,
+  'engine.log.final_rotation_extra_action': true,
+  'engine.log.hurricane_blocking': true,
+  'engine.log.hurricane_leaving': true,
+  'engine.log.blue_sky_power_gain': true,
+  'engine.log.aura_active': true,
+  'engine.log.aura_ends': true,
+  'engine.log.power_equal_damage': true,
+  'engine.log.power_grant_player_missing': true,
+  'engine.log.migration_rotated': true,
+  'engine.log.migration_clockwise': true,
+  'engine.log.passive_damage': true,
+  'engine.log.passive_damage_power': true,
+  'engine.log.passive_damage_knowledge_leave': true,
+  'engine.log.passive_free_draw': true,
+  'engine.log.passive_free_draw_drew': true,
+  'engine.log.passive_market_empty': true,
+  'engine.log.passive_power_bonus': true,
+  'engine.log.passive_power_bonus_knowledge_leave': true,
+  'engine.log.power_before_after': true,
+  'engine.log.passive_forces_discard': true,
+  'engine.log.passive_discarded': true,
+  'engine.log.passive_no_other_cards': true,
+  'engine.log.passive_no_valid_cards': true,
+  'engine.log.passive_all_rotated': true,
+  'engine.log.passive_defense_bonus': true,
+  'engine.log.passive_no_other_knowledge': true,
+  'engine.log.market_reshuffled': true,
+  'engine.log.knowledge_max_rotation_discarded': true,
+  'engine.log.pending_open_blocked': true,
+  'engine.log.pending_prompt_opened': true,
+  'engine.log.pending_skipped': true,
+  'engine.log.pending_choose_valid_option': true,
+  'engine.log.pending_invalid_choice': true,
+  'engine.log.pending_knowledge_gone': true,
+  'engine.log.pending_hand_card_gone': true,
+  'engine.log.pending_creature_gone': true,
+  'engine.log.pending_market_card_gone': true,
+  'engine.log.pending_knowledge_discarded': true,
+  'engine.log.pending_knowledge_rotated_out': true,
+  'engine.log.pending_knowledge_rotated': true,
+  'engine.log.pending_player_discarded': true,
+  'engine.log.pending_creature_max_rotation': true,
+  'engine.log.pending_creature_rotated': true,
+  'engine.log.pending_market_discarded': true,
+  'engine.log.pending_market_draw': true,
+} as const satisfies Record<EngineLogId, true>;
+
 const ENGINE_MESSAGE_IDS = [
   ...Object.keys(ENGINE_ERROR_IDS),
   ...Object.keys(ENGINE_PENDING_IDS),
   ...Object.keys(ENGINE_CUE_IDS),
+  ...Object.keys(ENGINE_LOG_IDS),
 ];
 
 // Fixed-language translation functions keep the shared instance on English.
@@ -156,7 +254,7 @@ describe('engine text boundary', () => {
   it('translates every engine error and pending ID in all four locales', () => {
     for (const id of ENGINE_MESSAGE_IDS) {
       for (const t of [tEn, fixedT.de, fixedT.es, fixedT.fr]) {
-        const text = localizeEngineMessage(t, { id: id as EngineErrorId | EnginePendingId | EngineCueId });
+        const text = localizeEngineMessage(t, { id: id as EngineErrorId | EnginePendingId | EngineCueId | EngineLogId });
         expect({ id, text }, `${id} resolves`).toSatisfy(({ text }) => typeof text === 'string' && text.length > 0 && text !== id);
       }
     }
@@ -199,8 +297,8 @@ describe('engine text boundary', () => {
     // the raw ID is diagnosable, while guessing prose could mistranslate.
     expect(localizeEngineMessage(fixedT.de, { id: 'engine.error.future_reason' as EngineErrorId, params: { creatureId: 'tulpar' } }))
       .toBe('engine.error.future_reason');
-    expect(localizeEngineMessage(fixedT.de, { id: 'engine.log.game_winner' as EngineErrorId, params: { winnerId: 'p1' } }))
-      .toBe('engine.log.game_winner');
+    expect(localizeEngineMessage(fixedT.de, { id: 'engine.cue.future_zone' as EngineCueId }))
+      .toBe('engine.cue.future_zone');
   });
 
   it('renders presentation-cue labels and reasons from their message IDs', () => {
@@ -245,5 +343,54 @@ describe('engine text boundary', () => {
     expect(localizePendingChoice(fixedT.de, { label: 'Owl', cardId: 'aerial3' })).toBe('Eule');
     expect(localizePendingChoice(fixedT.de, { label: 'Hidden card 1' })).toBe('Hidden card 1');
     expect(localizePendingChoice(fixedT.de, { label: 'Unknown', cardId: 'not-a-card' })).toBe('Unknown');
+  });
+
+  it('keeps the English log texts equal to the engine fallback wording', () => {
+    // The engine's English log texts are the migration's reference wording: the
+    // English catalog renders exactly what the engine's fallback table says,
+    // with card IDs resolved to names on both sides ({{param}} braces in the catalog).
+    const names = en.cardNames as Record<string, string>;
+    const LOG_PARITY_PARAMS: Record<string, string | number> = {
+      gameId: 'game-1', playerNumber: 1, turn: 2, playerId: 'p1', actionsPerTurn: 3,
+      actionsTaken: 1, commandType: 'ROTATE_CREATURE', creatureId: 'tarasca',
+      knowledgeId: 'terrestrial2', replacedId: 'aerial2', rotation: 90, amount: 2,
+      targetId: 'p2', base: 4, defense: 1, bonus: 1, cost: 3, slotIndex: 0,
+      playerIndex: 1, count: 2, choiceKind: 'Knowledge', before: 5, after: 3,
+      reasonId: 'engine.error.future_reason', ownerId: 'p1', winnerId: 'p1', loserId: 'p2',
+      sourceId: 'aerial1', discardedIds: 'aerial3',
+    };
+    // The engine fallback interpolates display names, so card-ID params resolve first.
+    const CARD_PARAMS = new Set(['creatureId', 'knowledgeId', 'replacedId', 'sourceId', 'discardedIds']);
+    for (const id of Object.keys(ENGINE_LOG_IDS)) {
+      const engineParams = Object.fromEntries(Object.entries(LOG_PARITY_PARAMS).map(([k, v]) => [
+        k, CARD_PARAMS.has(k) && typeof v === 'string' ? (names[v] ?? v) : v,
+      ]));
+      expect(localizeEngineMessage(tEn, { id: id as EngineLogId, params: LOG_PARITY_PARAMS }), `${id} matches the engine fallback`)
+        .toBe(engineMessageText({ id: id as EngineLogId, params: engineParams }));
+    }
+  });
+
+  it('renders log entries from their message ID with player labels and card names', () => {
+    const labels = { 'local-player': 'You', bot: 'Bot' };
+    expect(localizeLogMessage(fixedT.de, {
+      id: 'engine.log.summon_played', params: { playerId: 'local-player', knowledgeId: 'terrestrial2', creatureId: 'tarasca' },
+    }, labels)).toBe('You hat Schlange auf Tarasca ausgespielt.');
+    expect(localizeLogMessage(fixedT.fr, {
+      id: 'engine.log.game_winner_defeated', params: { winnerId: 'bot', loserId: 'local-player' },
+    }, labels)).toBe('[Jeu] Bot gagne ! You a été vaincu.');
+    // Card values resolve without a label; unknown machine codes pass through.
+    expect(localizeLogMessage(tEn, {
+      id: 'engine.log.player_rotated_creature', params: { playerId: 'someone-else', creatureId: 'tarasca' },
+    })).toBe('Player someone-else rotated Tarasca.');
+    expect(localizeLogMessage(tEn, {
+      id: 'engine.log.invalid_action', params: { reasonId: 'engine.error.no_actions_left' },
+    })).toBe('Invalid action: No actions left this turn.');
+    expect(localizeLogMessage(fixedT.de, {
+      id: 'engine.log.invalid_action', params: { reasonId: 'engine.error.no_actions_left' },
+    })).toBe('Ungültige Aktion: Keine Aktionen mehr in diesem Zug.');
+    expect(localizeLogMessage(tEn, {
+      id: 'engine.log.effect_damage_defense_bypassed',
+      params: { knowledgeId: 'aerial1', amount: 4, targetId: 'p1', base: 6, defense: 2 },
+    }, labels)).toBe('[Effect] Lepidoptera deals 4 damage to p1. (Base: 6, Defense: 2 - Bypassed)');
   });
 });

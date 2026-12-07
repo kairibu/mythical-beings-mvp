@@ -29,7 +29,10 @@ describe('bundle budget', () => {
       // Phase 5 re-tightened 155 → 154 KiB: measured 153.15 KiB at the final gate.
       // Engine i18n migration raised 154 → 156 KiB: measured 154.05 KiB after adding
       // the structured engine-message catalog sections (engine.error/pending/cue.*).
-      initialJavaScriptGzipBytes: 156 * 1024,
+      // Match-log localization raised 156 → 157 KiB: measured 156.10 KiB after adding
+      // the engine.log.* catalog section (93 IDs × 4 locales) and the structured log
+      // renderer replacing the English regex rewrites.
+      initialJavaScriptGzipBytes: 157 * 1024,
       largestJavaScriptChunkGzipBytes: 80 * 1024,
       // Raised from 20 KiB in Phase 1 for the language selector styles (measured 20.09 KiB).
       // Phase 5 re-tightened 20.5 → 20.25 KiB (measured 20.09 KiB at the final gate).
