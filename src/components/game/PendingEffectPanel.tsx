@@ -7,7 +7,7 @@ import { ArenaButton, Panel, StatusBadge } from '../ui/index.js';
 import { cn } from '../ui/cn.js';
 import CardFaceByImage from '../CardFaceByImage.js';
 import { getPendingEffectCard } from '../../utils/pendingEffectCard.js';
-import { localizeCardName, localizeCardReference, localizePendingPrompt } from '../../i18n/engineText.js';
+import { localizeCardName, localizePendingPrompt, localizePendingPromptSource } from '../../i18n/engineText.js';
 
 type PendingEffectPanelProps = {
   gameState: GameState;
@@ -53,9 +53,7 @@ const PendingEffectPanel: React.FC<PendingEffectPanelProps> = ({ gameState, curr
               {t('table.cardEffect')}
             </StatusBadge>
             <h2 className="mt-3 font-display text-2xl text-slate-50">
-              {(pending.sourceKnowledgeName
-                ? localizeCardReference(t, pending.sourceKnowledgeName)
-                : '') || t('table.resolveEffect')}
+              {localizePendingPromptSource(t, pending) || t('table.resolveEffect')}
             </h2>
             <p className="mt-1 text-sm text-slate-300">{localizePendingPrompt(t, pending)}</p>
           </div>

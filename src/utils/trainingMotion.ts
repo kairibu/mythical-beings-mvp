@@ -2,7 +2,8 @@ import { getDisplayCardById } from './cardCatalog.js';
 import type { TFunction } from 'i18next';
 import { i18n } from '../i18n/i18n.js';
 import type { CompetitiveProjection } from '@mythicalb/wisdom-duel-engine';
-import { cardAnchor, projectCues, type PresentationCue, type CueTarget } from '../game/presentation.js';
+import { cardAnchor, projectCues, type CueSource, type PresentationCue, type CueTarget } from '../game/presentation.js';
+import { localizeCardName, localizeEngineMessage } from '../i18n/engineText.js';
 import type { Creature, GameState, Knowledge } from '../game/types.js';
 
 export interface CardPosition {
@@ -88,12 +89,25 @@ export function duelMotion(previous: DuelView, current: DuelView, showChoices: b
   return [];
 }
 
+/** Cue labels and reasons render from the engine's structured companions:
+ * card references resolve from the catalog by ID, generic labels from their message ID. */
+function cueLabel(t: TFunction, source: CueSource | CueTarget): string {
+  return source.cardId ? localizeCardName(t, source.cardId, source.label)
+    : source.labelMessage ? localizeEngineMessage(t, source.labelMessage)
+    : source.label;
+}
+
+function cueReason(t: TFunction, cue: PresentationCue): string | undefined {
+  return cue.reasonMessage ? localizeEngineMessage(t, cue.reasonMessage) : cue.reason;
+}
+
 function describeTarget(target: CueTarget, t: TFunction) {
-  if (target.before === undefined || target.after === undefined) return target.label;
-  if (target.unit === 'Wisdom') {
-    return `${target.label} · ${t('motion.wisdomChange', { before: target.before, after: target.after })}`;
+  const label = cueLabel(t, target);
+  if (target.before === undefined || target.after === undefined) return label;
+  if (target.unitKind === 'wisdom') {
+    return `${label} · ${t('motion.wisdomChange', { before: target.before, after: target.after })}`;
   }
-  return `${target.label} · ${target.before} → ${target.after}°`;
+  return `${label} · ${target.before} → ${target.after}°`;
 }
 
 function zoneName(zone: string, viewer: string, t: TFunction) {
@@ -145,10 +159,10 @@ export function describeMotion(step: MotionStep, viewer?: string, t?: TFunction)
       ? ''
       : ` · ${Math.max(0, step.before)} → ${Math.max(0, step.after)}`;
   if (step.kind === 'combat') {
-    const defenses = step.defense?.map((guard) => `${guard.label} ${t('motion.defenseAmount', { amount: guard.amount ?? 0 })}`).join(' + ');
-    const attack = `${step.label} · ${t('motion.damage', { count: step.attack ?? (step.amount ?? 0) + (step.blocked ?? 0) })}`;
+    const defenses = step.defense?.map((guard) => `${cueLabel(t, guard)} ${t('motion.defenseAmount', { amount: guard.amount ?? 0 })}`).join(' + ');
+    const attack = `${cueLabel(t, step)} · ${t('motion.damage', { count: step.attack ?? (step.amount ?? 0) + (step.blocked ?? 0) })}`;
     const intercept = step.bypass
-      ? t('motion.bypassesDefense', { label: step.provider?.label ?? step.label })
+      ? t('motion.bypassesDefense', { label: step.provider ? cueLabel(t, step.provider) : cueLabel(t, step) })
       : step.blocked
         ? `${defenses ? defenses + ' · ' : ''}${t('motion.blocked', { count: step.blocked })}`
         : '';
@@ -161,40 +175,42 @@ export function describeMotion(step: MotionStep, viewer?: string, t?: TFunction)
       .join(' → ');
   }
   if (step.kind === 'power') {
-    const reason = step.triggeredBy ? ` (${step.triggeredBy.label} ${step.trigger ?? t('motion.leftPlay')})` : '';
-    return `${step.label}${reason} → ${(step.amount ?? 0) < 0 ? '−' : '+'}${Math.abs(step.amount ?? 0)} ${side}${t('motion.power')}${score}`;
+    const reason = step.triggeredBy ? ` (${cueLabel(t, step.triggeredBy)} ${step.trigger ?? t('motion.leftPlay')})` : '';
+    return `${cueLabel(t, step)}${reason} → ${(step.amount ?? 0) < 0 ? '−' : '+'}${Math.abs(step.amount ?? 0)} ${side}${t('motion.power')}${score}`;
   }
   const targets = step.targets?.map((target) => describeTarget(target, t)).join(' / ') ?? '';
-  const cards = step.targets?.map((target) => target.label).join(', ') ?? '';
+  const cards = step.targets?.map((target) => cueLabel(t, target)).join(', ') ?? '';
   const hand =
     viewer && step.targets?.[0]?.destination?.startsWith('hand:')
       ? zoneName(step.targets[0].destination, viewer, t)
       : t('motion.zone.hand');
+  const label = cueLabel(t, step);
+  const reason = cueReason(t, step);
   switch (step.action) {
     case 'draw':
-      return `${step.reason ? step.label + ' · ' + step.reason + ' · ' : ''}${cards} · ${t('motion.zone.market')} → ${hand}`;
+      return `${reason ? label + ' · ' + reason + ' · ' : ''}${cards} · ${t('motion.zone.market')} → ${hand}`;
     case 'play':
-      return `${step.label} → ${step.reason ?? t('motion.zone.board')} · ${t('motion.detail.play')}`;
+      return `${label} → ${reason ?? t('motion.zone.board')} · ${t('motion.detail.play')}`;
     case 'discard':
-      return `${step.label} · ${step.reason} → ${cards === step.label ? t('motion.discards') : cards + ' → ' + t('motion.discards')}`;
+      return `${label} · ${reason} → ${cards === label ? t('motion.discards') : cards + ' → ' + t('motion.discards')}`;
     case 'reverse':
-      return `${step.label} ↶ ${targets}`;
+      return `${label} ↶ ${targets}`;
     case 'rotate':
-      return `${step.source === step.target ? '↷ ' + targets : step.label + ' ↷ ' + targets}${step.reason ? ' · ' + step.reason : ''}`;
+      return `${step.source === step.target ? '↷ ' + targets : label + ' ↷ ' + targets}${reason ? ' · ' + reason : ''}`;
     case 'status':
-      return `${step.label} · ${step.reason} → ${targets}`;
+      return `${label} · ${reason} → ${targets}`;
     case 'choose':
-      return `${step.label} · ${t('motion.detail.choose')} → ${cards}`;
+      return `${label} · ${t('motion.detail.choose')} → ${cards}`;
     case 'skip':
-      return `${step.label} · ${t('motion.optionalSkipped')}`;
+      return `${label} · ${t('motion.optionalSkipped')}`;
     case 'bonus':
-      return `${step.label} → ${t('motion.detail.bonus')}`;
+      return `${label} → ${t('motion.detail.bonus')}`;
     case 'available':
       return t('motion.actionAvailableTurn', { count: step.targets?.[0]?.amount ?? 0 });
     case 'free':
-      return `${step.label} → ${cards} · ${t('motion.detail.free')}`;
+      return `${label} → ${cards} · ${t('motion.detail.free')}`;
     default:
-      return step.label;
+      return label;
   }
 }
 

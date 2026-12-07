@@ -33,7 +33,12 @@ export const bundleBudgets = {
   // Phase 5 complete). All extraction phases are done, so the accumulated headroom
   // shrinks to 0.85 KiB above the measurement; future growth needs a new documented
   // raise, mirroring the Phase 0 precedent.
-  initialJavaScriptGzipBytes: 154 * 1024,
+  // Engine i18n migration raised 154 → 156 KiB: measured 154.05 KiB after adding the
+  // structured engine-message catalog sections (`engine.error.*`, `engine.pending.*`,
+  // `engine.cue.*`) to the four locale catalogs — the app's replacement for matching
+  // English engine strings (see `src/i18n/engineText.ts`). The `engine.log.*` section
+  // of the match-log localization leg needs its own documented raise and re-measure.
+  initialJavaScriptGzipBytes: 156 * 1024,
   largestJavaScriptChunkGzipBytes: 80 * 1024,
   // Raised from 20 KiB for the Phase 1 language selector. The shared `LanguageMenu`
   // (cog-wheel dialog + NavBar dropdown) and its radio/select styles are legitimately

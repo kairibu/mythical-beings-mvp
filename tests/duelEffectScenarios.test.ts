@@ -17,7 +17,9 @@ describe('effects as received by a duel participant', () => {
     for (const viewer of ['north', 'south']) {
       const steps = duelMotion(projectMatch(setup, viewer, now), projectMatch(end, viewer, now), true);
       const message = steps.map(step => describeMotion(step, viewer, t)).join(' ');
-      expect(message).toContain('Earthquake · Final rotation · 0 damage because the Creature has 0 Wisdom');
+      // The structured reason renders the effect explanation; the compat text's
+      // "Final rotation · " phase prefix is not part of the message ID's text.
+      expect(message).toContain('Earthquake · 0 damage because the Creature has 0 Wisdom');
       expect(message).not.toContain('Fully blocked');
     }
     expect(end.state.players[1].power).toBe(20);

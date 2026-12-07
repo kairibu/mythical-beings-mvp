@@ -27,7 +27,9 @@ describe('bundle budget', () => {
       // Phase 3 step 32c raised 150 → 155 KiB for the five large competitive-tree pages
       // (measured 151.40 KiB).
       // Phase 5 re-tightened 155 → 154 KiB: measured 153.15 KiB at the final gate.
-      initialJavaScriptGzipBytes: 154 * 1024,
+      // Engine i18n migration raised 154 → 156 KiB: measured 154.05 KiB after adding
+      // the structured engine-message catalog sections (engine.error/pending/cue.*).
+      initialJavaScriptGzipBytes: 156 * 1024,
       largestJavaScriptChunkGzipBytes: 80 * 1024,
       // Raised from 20 KiB in Phase 1 for the language selector styles (measured 20.09 KiB).
       // Phase 5 re-tightened 20.5 → 20.25 KiB (measured 20.09 KiB at the final gate).

@@ -23,7 +23,7 @@ import TrainingDialog from '../training/TrainingDialog.js';
 import PlayCardFace from '../training/PlayCardFace.js';
 import { DuelTrays, type TrayTab } from '../training/TrainingTrays.js';
 import { getCardPresentation } from '../../utils/digitalCards.js';
-import { localizeCardName, localizeCardReference, localizePendingPrompt } from '../../i18n/engineText.js';
+import { localizeCardName, localizePendingChoice, localizePendingPrompt } from '../../i18n/engineText.js';
 function LiveHeader({ projection, onRules, children }: { projection: ArenaProjection; onRules: () => void; children: ReactNode }) {
   const { t } = useTranslation();
   const remaining = useMatchClock(projection);
@@ -210,13 +210,13 @@ export default function ChallengeArena({ projection, playerId, lobbyPath, casual
       <DuelTargetChoices view={projection} board={root} className="wd-effect-choices">{pending.choices.map((choice, index) => {
         const handDiscard = pending.type === 'chooseOpponentHandDiscard' && choice.kind === 'hand';
         return <button type="button" key={choice.key} data-choice-index={index} className="wd-effect-choice"
-          aria-label={handDiscard ? t('competitive.pending.discardChoiceAria', { name: localizeCardReference(t, choice.label) }) : undefined}
+          aria-label={handDiscard ? t('competitive.pending.discardChoiceAria', { name: localizePendingChoice(t, choice) }) : undefined}
           disabled={!canDecide} onClick={() => void play({ type: 'resolve_pending_effect', effectId: pending.id, choiceKey: choice.key })}>
           {handDiscard && <span className="wd-discard-option-art" aria-hidden="true">
             {choice.image ? <CardFaceByImage src={choice.image} alt="" />
               : <img src="/images/spells/back-360.webp" alt="" />}
           </span>}
-          {localizeCardReference(t, choice.label)}
+          {localizePendingChoice(t, choice)}
         </button>;
       })}</DuelTargetChoices>
       {pending.optional ? <button type="button" className="wd-button" disabled={!canDecide} onClick={() => void play({ type: 'resolve_pending_effect', effectId: pending.id, skip: true })}>{t('competitive.pending.skip')}</button> : null}
