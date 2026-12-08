@@ -396,6 +396,10 @@ const de = {
       generic_card: 'eine Karte',
       card_effect: 'Karteneffekt',
       label_next_turn: 'Nächster Zug',
+      trigger: {
+        played: 'ausgespielt',
+        left_play: 'verlässt das Spiel',
+      },
       reason: {
         forced_discard: 'Erzwungenes Abwerfen',
         final_rotation: 'Letzte Drehung',

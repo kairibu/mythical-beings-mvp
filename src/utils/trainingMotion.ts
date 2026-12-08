@@ -175,7 +175,9 @@ export function describeMotion(step: MotionStep, viewer?: string, t?: TFunction)
       .join(' → ');
   }
   if (step.kind === 'power') {
-    const reason = step.triggeredBy ? ` (${cueLabel(t, step.triggeredBy)} ${step.trigger ?? t('motion.leftPlay')})` : '';
+    const reason = step.triggeredBy
+      ? ` (${cueLabel(t, step.triggeredBy)} ${step.triggerMessage ? localizeEngineMessage(t, step.triggerMessage) : t('motion.leftPlay')})`
+      : '';
     return `${cueLabel(t, step)}${reason} → ${(step.amount ?? 0) < 0 ? '−' : '+'}${Math.abs(step.amount ?? 0)} ${side}${t('motion.power')}${score}`;
   }
   const targets = step.targets?.map((target) => describeTarget(target, t)).join(' / ') ?? '';
@@ -232,8 +234,8 @@ export function describeBoardMotion(
       if (location && location !== label) locations.add(`${label} · ${location}`);
     }
   }
-  locate(step.source, step.label, step.sourceZone);
+  locate(step.source, cueLabel(translate, step), step.sourceZone);
   const targets = preview === undefined ? [...(step.targets ?? []), ...(step.defense ?? [])] : shownTargets;
-  for (const t of targets) locate(t.anchor, t.label, t.zone);
+  for (const target of targets) locate(target.anchor, cueLabel(translate, target), target.zone);
   return locations.size ? `${description} (${[...locations].join(', ')})` : description;
 }
