@@ -359,7 +359,9 @@ export function playDuelMotion(
     const scoring = cue.kind === 'power' && (cue.amount ?? 0) > 0;
     const material = scoring ? 'gain' : cue.cardId === 'terrestrial3' ? 'quake' : 'impact';
     const quantity = scoring ? t('motion.powerGain', { amount }) : t('motion.damage', { count: attack });
-    const trigger = cue.triggeredBy ? ` (${cueLabel(cue.triggeredBy)} ${cue.trigger ?? t('motion.leftPlay')})` : '';
+    const trigger = cue.triggeredBy
+      ? ` (${cueLabel(cue.triggeredBy)} ${cue.triggerMessage ? localizeEngineMessage(t, cue.triggerMessage) : t('motion.leftPlay')})`
+      : '';
     caption(`${cueLabel(cue)}${trigger} · ${quantity}`);
     ring(source, scoring ? ink.gain : ink.attack);
     badge(source, scoring ? '✦' : '⚔', cueLabel(cue), quantity, scoring ? ink.gain : ink.attack);
@@ -383,7 +385,7 @@ export function playDuelMotion(
       await wait(time.travel);
       if (stopped) return;
       sound?.play({ kind: 'block', amount: blocked });
-      const contributions = guards.map((g) => (g.amount === undefined ? g.label : `${g.label} · ${t('motion.defenseAmount', { amount: g.amount })}`));
+      const contributions = guards.map((g) => (g.amount === undefined ? cueLabel(g) : `${cueLabel(g)} · ${t('motion.defenseAmount', { amount: g.amount })}`));
       caption(
         [`${cueLabel(cue)} · ${quantity}`, contributions.join(' + '), t('motion.blocked', { count: blocked })].filter(Boolean).join(' → '),
         guards,
@@ -395,7 +397,7 @@ export function playDuelMotion(
           const p = center(guard);
           mark('shield', p.x, p.y, Math.max(32, Math.min(50, guard.rect.width * 0.45)));
         }
-        badge(shields[i], '⛨', g.label, g.amount === undefined ? t('motion.defense') : t('motion.defenseAmount', { amount: g.amount }), ink.shield);
+        badge(shields[i], '⛨', cueLabel(g), g.amount === undefined ? t('motion.defense') : t('motion.defenseAmount', { amount: g.amount }), ink.shield);
       });
       await wait(time.target);
       if (stopped) return;

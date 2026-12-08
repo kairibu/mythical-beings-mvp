@@ -419,6 +419,10 @@ export const en = {
       generic_card: 'a card',
       card_effect: 'Card effect',
       label_next_turn: 'Next turn',
+      trigger: {
+        played: 'played',
+        left_play: 'left play',
+      },
       reason: {
         forced_discard: 'Forced discard',
         final_rotation: 'Final rotation',

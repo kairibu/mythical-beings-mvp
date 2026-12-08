@@ -84,6 +84,8 @@ const ENGINE_CUE_IDS = {
   'engine.cue.generic_card': true,
   'engine.cue.card_effect': true,
   'engine.cue.label_next_turn': true,
+  'engine.cue.trigger.played': true,
+  'engine.cue.trigger.left_play': true,
   'engine.cue.reason.forced_discard': true,
   'engine.cue.reason.final_rotation': true,
   'engine.cue.reason.knowledge_phase': true,
